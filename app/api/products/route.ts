@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { readDb, writeDb } from "@/lib/db";
-import { requireRole } from "@/lib/auth";
+import { requireRole } from "@/app/actions/auth";
 
 export async function GET() {
   const db = readDb();

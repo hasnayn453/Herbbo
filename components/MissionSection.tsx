@@ -9,34 +9,24 @@ export default function MissionSection() {
             >
               Our Mission
             </h2>
-            <p className="text-lg text-[#0f172a]/90 leading-relaxed">
-              At Herbbo, we believe true wellness begins with nature. All
-              our products are herbal supplements, formulated with
+            <p className="text-lg text-white/90 leading-relaxed">
+              At Herbbo, we believe true wellness begins with nature. All our
+              products are herbal supplements, formulated with
               laboratory-certified ingredients and crafted to the highest
               standards of purity and safety.
             </p>
-            <p className="text-lg text-[#0f172a]/90 leading-relaxed">
+            <p className="text-lg text-white/90 leading-relaxed">
               Our brand philosophy is simple: deliver honest, effective, and
-              accessible herbal wellness to every home. From men's and women's
-              health to weight management and beauty, we are committed to
-              helping you achieve your best self — naturally.
+              accessible herbal wellness to every home. From men&rsquo;s and
+              women&rsquo;s health to weight management and beauty, we are
+              committed to helping you achieve your best self — naturally.
             </p>
-          </div>
-
-          <div className="relative h-64 lg:h-auto rounded-2xl overflow-hidden bg-accent border border-solid border-accent/50 shadow-sm">
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-secondary/10" />
-            <div className="relative z-10 h-full flex flex-col p-6 lg:p-12 text-center lg:text-left">
-              <span className="text-accent font-semibold uppercase tracking-wider text-sm">
-                DRAP Registered Facility
-              </span>
-              <h3 className="mt-2 text-2xl font-bold text-[#0f172a]">
-                Quality you can trust
-              </h3>
-              <p className="mt-4 text-sm text-[#0f172a]/70 leading-relaxed">
-                Every batch is tested for purity, potency, and safety before it
-                reaches your doorstep.
-              </p>
-            </div>
+            <p className="text-xs text-white/70 mt-4 italic">
+              Disclaimer: Our products are herbal supplements. They are not
+              intended to diagnose, treat, cure, or prevent any disease. Always
+              consult with a qualified healthcare professional before starting
+              any supplement regimen.
+            </p>
           </div>
         </div>
       </div>

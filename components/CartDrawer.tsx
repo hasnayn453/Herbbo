@@ -102,7 +102,7 @@ export default function CartDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="text-accent hover:text-primary transition-colors"
+            className="text-[#0f172a] hover:text-primary transition-colors"
             aria-label="Close cart"
           >
             <CloseIcon />
@@ -128,7 +128,7 @@ export default function CartDrawer({
               />
             </svg>
             <p className="text-lg font-semibold text-[#0f172a]">Your cart is empty</p>
-            <p className="mt-1 text-sm text-accent/70">
+            <p className="mt-1 text-sm text-[#0f172a]/70">
               Add some products to get started.
             </p>
             <Link
@@ -167,7 +167,7 @@ export default function CartDrawer({
                         <CloseIcon />
                       </button>
                     </div>
-                    <p className="text-sm text-accent">{formatPrice(item.price)}</p>
+                    <p className="text-sm text-[#0f172a]">{formatPrice(item.price)}</p>
                     <div className="flex items-center gap-3 mt-1">
                       <button
                         type="button"

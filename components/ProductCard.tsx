@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useCart } from "./CartContext";
 
 type Product = {
@@ -12,6 +13,7 @@ type Product = {
   reviews: number;
   status: "in-stock" | "sold-out" | "sale";
   category: string;
+  originalPrice?: number;
 };
 
 const StarRating = ({ rating }: { rating: number }) => {
@@ -44,7 +46,6 @@ const StarRating = ({ rating }: { rating: number }) => {
       )}
       {[...Array(emptyStars)].map((_, i) => (
         <svg
-          key={i}
           xmlns="http://www.w3.org/2000/svg"
           className="h-3.5 w-3.5 text-amber-200"
           viewBox="0 0 24 24"
@@ -74,6 +75,14 @@ export default function ProductCard({
     minimumFractionDigits: 2,
   }).format(product.price).replace("PKR", "Rs.");
 
+  const originalPriceText = product.originalPrice
+    ? new Intl.NumberFormat("en-PK", {
+        style: "currency",
+        currency: "PKR",
+        minimumFractionDigits: 2,
+      }).format(product.originalPrice).replace("PKR", "Rs.")
+    : null;
+
   const handleAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -87,54 +96,77 @@ export default function ProductCard({
   };
 
   return (
-    <Link
-      href={`/product/${product.id}`}
-      className="group block rounded-xl overflow-hidden border border-solid border-accent bg-white shadow-sm transition-all hover:shadow-xl hover:border-primary/50"
-    >
-      <div className="relative h-48 overflow-hidden bg-accent">
-        {isSoldOut && (
-          <div className="absolute top-3 left-3 flex items-center gap-1 rounded-md bg-red-600 px-2 py-1 text-xs font-bold text-white shadow-md">
-            <span className="flex h-3 w-3 rounded-full bg-white" />
-            Sold out
-          </div>
-        )}
-        {isSale && (
-          <div className="absolute top-3 left-3 flex items-center gap-1 rounded-md bg-emerald-600 px-2 py-1 text-xs font-bold text-white shadow-md">
-            <span className="flex h-3 w-3 rounded-full bg-white" />
-            Sale
-          </div>
-        )}
-        <button
-          type="button"
-          disabled={isSoldOut}
-          onClick={handleAdd}
-          className="absolute top-3 right-3 p-1.5 rounded-md bg-white/90 hover:bg-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          aria-label={`Add ${product.name} to cart`}
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-5 w-5 text-primary"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            aria-hidden="true"
+    <div className="group block rounded-xl overflow-hidden border border-solid border-accent bg-white shadow-sm transition-all hover:shadow-xl hover:border-primary/50">
+      {/* Product Image + Link */}
+      <Link
+        href={`/product/${product.id}`}
+        className="block rounded-xl overflow-hidden border border-solid border-accent bg-white"
+      >
+        <div className="relative h-48 overflow-hidden bg-accent">
+          <Image
+            src={product.image}
+            alt={product.name}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            fill
+            sizes="(max-width: 768px) 33vw, (max-width: 1200px) 25vw, 20vw"
+            priority={false}
+          />
+          {isSoldOut && (
+            <div className="absolute top-3 left-3 flex items-center gap-1 rounded-md bg-red-600 px-2 py-1 text-xs font-bold text-white shadow-md">
+              <span className="flex h-3 w-3 rounded-full bg-white" />
+              Sold out
+            </div>
+          )}
+          {isSale && (
+            <div className="absolute top-3 left-3 flex items-center gap-1 rounded-md bg-emerald-600 px-2 py-1 text-xs font-bold text-white shadow-md">
+              <span className="flex h-3 w-3 rounded-full bg-white" />
+              Sale
+            </div>
+          )}
+          <button
+            type="button"
+            disabled={isSoldOut}
+            onClick={handleAdd}
+            className="absolute top-3 right-3 p-1.5 rounded-md bg-white/90 hover:bg-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            aria-label={`Add ${product.name} to cart`}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 110 4 2 2 0 010-4z"
-            />
-          </svg>
-        </button>
-      </div>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-5 w-5 text-primary"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 110 4 2 2 0 010-4z"
+              />
+            </svg>
+          </button>
+        </div>
+      </Link>
 
       <div className="p-5 flex flex-col gap-2">
         <StarRating rating={product.rating} />
-        <h3 className="font-bold text-[#0f172a] leading-tight group-hover:text-primary transition-colors">
-          {product.name}
-        </h3>
-        <p className="text-lg font-bold text-secondary">{priceText}</p>
+        <Link
+          href={`/product/${product.id}`}
+          className="block"
+        >
+          <h3 className="font-bold text-[#0f172a] leading-tight group-hover:text-primary transition-colors">
+            {product.name}
+          </h3>
+        </Link>
+        <div className="flex items-center gap-2">
+          <p className="text-lg font-bold text-secondary">{priceText}</p>
+          {isSale && originalPriceText && (
+            <span className="text-sm text-accent/70 line-through">
+              Rs. {originalPriceText.split("Rs. ")[1]}
+            </span>
+          )}
+        </div>
         <button
           type="button"
           disabled={isSoldOut}
@@ -163,6 +195,6 @@ export default function ProductCard({
           {isSoldOut ? "Sold out" : "Add to Cart"}
         </button>
       </div>
-    </Link>
+    </div>
   );
 }

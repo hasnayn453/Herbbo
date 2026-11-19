@@ -66,51 +66,25 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Column 3: Contact + Subscribe */}
+          {/* Column 3: Contact */}
           <div>
             <h3 className="text-sm font-bold text-[#0f172a] uppercase tracking-wider mb-4">
               Contact Us
             </h3>
-            <ul className="space-y-2 text-sm text-accent/90">
+            <ul className="space-y-2 text-sm text-white">
               <li className="flex items-start gap-2">
-                <span className="flex-shrink-0 mt-[3px]">📍</span>
-                Multan, Punjab, Pakistan
+                <span className="flex-shrink-0 mt-[3px] text-white">📍</span>
+                <span className="text-white">Multan, Punjab, Pakistan</span>
               </li>
               <li className="flex items-center gap-2">
-                <span className="flex-shrink-0">📞</span>
-                +92 371 1327029
+                <span className="flex-shrink-0 text-white">📞</span>
+                <span className="text-white">+92 371 1327029</span>
               </li>
               <li className="flex items-center gap-2">
-                <span className="flex-shrink-0">✉️</span>
-                herbbo3241@gmail.com
+                <span className="flex-shrink-0 text-white">✉️</span>
+                <span className="text-white">herbbo3241@gmail.com</span>
               </li>
             </ul>
-
-            <div className="mt-6">
-              <h3 className="text-sm font-bold text-[#0f172a] uppercase tracking-wider mb-3">
-                Newsletter
-              </h3>
-              <p className="text-xs text-accent/60 mb-3">
-                Demo only — email is not stored or sent.
-              </p>
-              <form onSubmit={handleSubscribe} className="flex gap-2">
-                <input
-                  type="email"
-                  placeholder="you@email.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  disabled={subscribed}
-                  className="flex-1 rounded-md border border-solid border-accent bg-white px-3 py-2 text-sm text-[#0f172a] focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
-                />
-                <button
-                  type="submit"
-                  disabled={subscribed}
-                  className={`rounded-md px-4 py-2 text-sm font-semibold transition-colors ${subscribed ? "bg-accent text-accent cursor-not-allowed" : "bg-primary text-white hover:bg-secondary"}`}
-                >
-                  {subscribed ? "Subscribed!" : "Subscribe"}
-                </button>
-              </form>
-            </div>
           </div>
         </div>
 

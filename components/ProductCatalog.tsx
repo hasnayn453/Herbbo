@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import Image from "next/image";
 import ProductCard from "./ProductCard";
 import { useEffect, useState } from "react";
 

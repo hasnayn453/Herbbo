@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useCart } from "./CartContext";
 import { WHATSAPP_URL } from "@/lib/config";
+import { getSession, logout } from "@/app/actions/auth";
 
 const navLinks = [
   { name: "Home", href: "/" },
@@ -118,25 +119,15 @@ export default function Header({
   const [sessionLoading, setSessionLoading] = useState(true);
 
   useEffect(() => {
-    fetch("/api/auth/me")
-      .then(async (res) => {
-        if (!res.ok) {
-          setSessionLoading(false);
-          return;
-        }
-        return res.json();
-      })
-      .then((data: { user: { id: string; email: string; role: string } }) => {
-        setSession(data.user);
-        setSessionLoading(false);
-      })
-      .catch(() => {
-        setSessionLoading(false);
-      });
+    (async () => {
+      const session = await getSession();
+      setSession(session);
+      setSessionLoading(false);
+    })();
   }, []);
 
   const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
+    await logout();
     setSession(null);
     window.location.href = "/";
   };
@@ -190,12 +181,12 @@ export default function Header({
           </Link>
 
           {/* Navigation links (desktop) */}
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#0f172a]">
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#0f172a] max-w-[60vw]">
             {navLinks.map((link) => (
               <Link
                 key={link.name}
                 href={link.href}
-                className="hover:text-primary transition-colors"
+                className="hover:text-primary transition-colors whitespace-nowrap"
               >
                 {link.name}
               </Link>

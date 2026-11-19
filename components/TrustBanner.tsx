@@ -8,11 +8,7 @@ const TrustBadge = ({ label }: { label: string }) => (
 );
 
 export default function TrustBanner() {
-  const badges = [
-    "100% Organic Supplements",
-    "Trusted by Thousands of Customers",
-    "Cash On Delivery",
-  ];
+  const badges = ["100% Organic Supplements", "Cash On Delivery"];
 
   return (
     <section className="w-full bg-primary py-6 border-b border-solid border-secondary/50">

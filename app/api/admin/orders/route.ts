@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireRole } from "@/lib/auth";
+import { requireRole } from "@/app/actions/auth";
 import { readDb } from "@/lib/db";
 
 export async function GET() {

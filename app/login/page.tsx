@@ -1,8 +1,11 @@
 "use client";
 
+"use client";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { login } from "@/app/actions/auth";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -16,30 +19,18 @@ export default function LoginPage() {
     setLoading(true);
     setError("");
 
-    try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
+    const result = await login(email, password);
 
-      if (!res.ok) {
-        setError("Invalid email or password");
-        setLoading(false);
-        return;
-      }
-
-      const data = await res.json();
-
-      if (data.user.role === "admin") {
-        router.push("/admin");
-      } else {
-        router.push("/");
-      }
-    } catch {
-      setError("Something went wrong. Please try again.");
-    } finally {
+    if ("error" in result) {
+      setError(result.error as string);
       setLoading(false);
+      return;
+    }
+
+    if (result.user.role === "admin") {
+      router.push("/admin");
+    } else {
+      router.push("/");
     }
   };
 
@@ -68,7 +59,7 @@ export default function LoginPage() {
                 name="email"
                 required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => setEmail(e.target.value as string)}
                 className="w-full rounded-md border border-solid border-accent bg-white px-3 py-2 text-sm text-[#0f172a] focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
               />
             </div>
@@ -81,7 +72,7 @@ export default function LoginPage() {
                 name="password"
                 required
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => setPassword(e.target.value as string)}
                 className="w-full rounded-md border border-solid border-accent bg-white px-3 py-2 text-sm text-[#0f172a] focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
               />
             </div>

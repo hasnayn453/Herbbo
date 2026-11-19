@@ -19,19 +19,18 @@ export const metadata: Metadata = {
     default: "Herbbo - Natural Health & Wellness Supplements",
   },
   description:
-    "Herbbo - Your trusted source for herbal supplements and wellness products in Pakistan.",
+    "Herbbo - Your trusted source for natural health supplements and wellness products.",
   keywords: [
     "herbal supplements",
     "natural health",
     "wellness products",
-    "Pakistan",
-    "Herbbo",
+    "herbbo",
   ],
   authors: [{ name: "Herbbo" }],
   openGraph: {
     title: "Herbbo - Natural Health & Wellness Supplements",
     description:
-      "Your trusted source for herbal supplements and wellness products in Pakistan.",
+      "Herbbo - Your trusted source for natural health supplements and wellness products.",
     type: "website",
     locale: "en_PK",
   },
@@ -39,7 +38,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Herbbo - Natural Health & Wellness Supplements",
     description:
-      "Your trusted source for herbal supplements and wellness products in Pakistan.",
+      "Herbbo - Your trusted source for natural health supplements and wellness products.",
   },
   robots: {
     index: true,
