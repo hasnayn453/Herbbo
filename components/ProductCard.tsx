@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useCart } from "./CartContext";
+import { useState } from "react";
 
 type Product = {
   id: string;
@@ -14,6 +15,12 @@ type Product = {
   status: "in-stock" | "sold-out" | "sale";
   category: string;
   originalPrice?: number;
+  stock?: number;
+};
+
+type ProductCardProps = {
+  product: Product;
+  viewMode?: "grid" | "list";
 };
 
 const StarRating = ({ rating }: { rating: number }) => {
@@ -46,6 +53,7 @@ const StarRating = ({ rating }: { rating: number }) => {
       )}
       {[...Array(emptyStars)].map((_, i) => (
         <svg
+          key={i}
           xmlns="http://www.w3.org/2000/svg"
           className="h-3.5 w-3.5 text-amber-200"
           viewBox="0 0 24 24"
@@ -61,11 +69,27 @@ const StarRating = ({ rating }: { rating: number }) => {
   );
 };
 
+const OrderNowButton = ({ isSoldOut, onClick }: { isSoldOut: boolean; onClick: (e: React.MouseEvent) => void }) => {
+  return (
+    <button
+      type="button"
+      disabled={isSoldOut}
+      onClick={onClick}
+      className={`w-full flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 font-bold text-sm motion-safe:transition-all motion-safe:duration-150 motion-safe:active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed ${
+        isSoldOut
+          ? "bg-accent text-accent border border-solid border-accent/50"
+          : "bg-emerald-600 text-white hover:bg-emerald-700 border border-solid border-transparent"
+      }`}
+    >
+      Order Now - Cash on Delivery
+    </button>
+  );
+};
+
 export default function ProductCard({
   product,
-}: {
-  product: Product;
-}) {
+  viewMode = "grid",
+}: ProductCardProps) {
   const { add } = useCart();
   const isSoldOut = product.status === "sold-out";
   const isSale = product.status === "sale";
@@ -95,8 +119,64 @@ export default function ProductCard({
     });
   };
 
+  if (viewMode === "list") {
+    return (
+      <div className="flex items-center gap-4 p-4 bg-white border border-solid border-accent rounded-xl shadow-sm motion-safe:transition-all motion-safe:duration-300 hover:shadow-md hover:-translate-x-1 hover:bg-accent/10">
+        <div className="relative h-24 w-32 flex-shrink-0 rounded-lg overflow-hidden border border-solid border-accent bg-accent">
+          <Image
+            src={product.image}
+            alt={product.name}
+            className="w-full h-full object-cover group-hover:scale-103 motion-safe:transition-transform motion-safe:duration-400 motion-safe:ease-out"
+            fill
+            sizes="(max-width: 768px) 33vw, (max-width: 1200px) 25vw, 20vw"
+            priority={false}
+          />
+          {isSoldOut && (
+            <div className="absolute top-2 left-2 flex items-center gap-1 rounded-md bg-red-600 px-2 py-1 text-xs font-bold text-white shadow-md">
+              <span className="flex h-2.5 w-2.5 rounded-full bg-white" />
+              Sold out
+            </div>
+          )}
+          {isSale && (
+            <div className="absolute top-2 left-2 flex items-center gap-1 rounded-md bg-emerald-600 px-2 py-1 text-xs font-bold text-white shadow-md">
+              <span className="flex h-2.5 w-2.5 rounded-full bg-white" />
+              Sale
+            </div>
+          )}
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-start gap-2">
+            <h3 className="font-bold text-[#0f172a] leading-tight line-clamp-2 motion-safe:group-hover:text-primary motion-safe:transition-colors">
+              {product.name}
+            </h3>
+            {isSale && (
+              <span className="ml-2 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-xs font-bold uppercase">
+                Sale
+              </span>
+            )}
+          </div>
+          <div className="mt-2 flex items-center gap-2">
+            <p className="text-lg font-bold text-secondary">{priceText}</p>
+            {isSale && originalPriceText && (
+              <span className="text-sm text-accent/70 line-through">
+                Rs. {originalPriceText.split("Rs. ")[1]}
+              </span>
+            )}
+            {product.stock !== undefined && (
+              <span className={`ml-auto text-xs font-medium ${isSoldOut ? "text-red-600" : "text-emerald-600"}`}>
+                {isSoldOut ? "Out of Stock" : `In Stock (${product.stock})`}
+              </span>
+            )}
+          </div>
+        </div>
+        <OrderNowButton isSoldOut={isSoldOut} onClick={handleAdd} />
+      </div>
+    );
+  }
+
+  // Grid view
   return (
-    <div className="group block rounded-xl overflow-hidden border border-solid border-accent bg-white shadow-sm transition-all hover:shadow-xl hover:border-primary/50">
+    <div className="group relative block rounded-xl overflow-hidden border border-solid border-accent bg-white shadow-sm motion-safe:transition-all motion-safe:duration-300 hover:shadow-lg hover:-translate-y-1 hover:border-primary/50">
       {/* Product Image + Link */}
       <Link
         href={`/product/${product.id}`}
@@ -106,7 +186,7 @@ export default function ProductCard({
           <Image
             src={product.image}
             alt={product.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            className="w-full h-full object-cover group-hover:scale-103 motion-safe:transition-transform motion-safe:duration-400 motion-safe:ease-out"
             fill
             sizes="(max-width: 768px) 33vw, (max-width: 1200px) 25vw, 20vw"
             priority={false}
@@ -123,77 +203,36 @@ export default function ProductCard({
               Sale
             </div>
           )}
-          <button
-            type="button"
-            disabled={isSoldOut}
-            onClick={handleAdd}
-            className="absolute top-3 right-3 p-1.5 rounded-md bg-white/90 hover:bg-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            aria-label={`Add ${product.name} to cart`}
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5 text-primary"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 110 4 2 2 0 010-4z"
-              />
-            </svg>
-          </button>
         </div>
       </Link>
 
-      <div className="p-5 flex flex-col gap-2">
-        <StarRating rating={product.rating} />
-        <Link
-          href={`/product/${product.id}`}
-          className="block"
-        >
-          <h3 className="font-bold text-[#0f172a] leading-tight group-hover:text-primary transition-colors">
+      <div className="p-4 flex flex-col gap-2 motion-safe:transition-all motion-safe:duration-200">
+        <div className="flex items-start gap-2">
+          <h3 className="font-bold text-[#0f172a] leading-tight line-clamp-2 group-hover:text-primary motion-safe:transition-colors motion-safe:duration-200">
             {product.name}
           </h3>
-        </Link>
-        <div className="flex items-center gap-2">
-          <p className="text-lg font-bold text-secondary">{priceText}</p>
-          {isSale && originalPriceText && (
-            <span className="text-sm text-accent/70 line-through">
-              Rs. {originalPriceText.split("Rs. ")[1]}
+          {isSale && (
+            <span className="ml-2 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-xs font-bold uppercase motion-safe:transition-colors motion-safe:duration-200">
+              Sale
             </span>
           )}
         </div>
-        <button
-          type="button"
-          disabled={isSoldOut}
-          onClick={handleAdd}
-          className={`w-full flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 font-bold text-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
-            isSoldOut
-              ? "bg-accent text-accent border border-solid border-accent/50"
-              : "bg-primary text-white hover:bg-secondary border border-solid border-transparent"
-          }`}
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-4 w-5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 110 4 2 2 0 010-4z"
-            />
-          </svg>
-          {isSoldOut ? "Sold out" : "Add to Cart"}
-        </button>
+        <div className="flex items-center gap-2 mt-1">
+          <p className="text-lg font-bold text-secondary motion-safe:transition-colors">{priceText}</p>
+          {isSale && originalPriceText && (
+            <span className="text-sm text-accent/70 line-through motion-safe:transition-colors">
+              Rs. {originalPriceText.split("Rs. ")[1]}
+            </span>
+          )}
+          {product.stock !== undefined && (
+            <span className={`ml-auto text-xs font-medium ${isSoldOut ? "text-red-600" : "text-emerald-600"} motion-safe:transition-colors`}>
+              {isSoldOut ? "Out of Stock" : `In Stock (${product.stock})`}
+            </span>
+          )}
+        </div>
+        <div className="mt-2">
+          <OrderNowButton isSoldOut={isSoldOut} onClick={handleAdd} />
+        </div>
       </div>
     </div>
   );

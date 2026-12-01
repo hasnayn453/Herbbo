@@ -108,5 +108,10 @@
       "role": "customer"
     }
   ],
-  "orders": []
+  "orders": [],
+  "site_settings": {
+    "whatsappNumber": "+92 371 1327029",
+    "instagramUrl": "https://www.instagram.com/herbbo.commm?utm_source=qr&gwpx=MW9waGx5aHk1b3M2",
+    "tiktokUrl": "https://www.tiktok.com/@herbbo3242?_r=1&_t=ZS-95dgMlHRCjc"
+  }
 }

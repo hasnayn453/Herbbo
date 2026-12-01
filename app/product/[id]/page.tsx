@@ -19,7 +19,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
           <h1 className="text-2xl font-bold text-[#0f172a] mb-6">Product Not Found</h1>
           <div className="bg-white rounded-xl border border-solid border-accent p-6 shadow-sm">
             <p className="text-[#0f172a]/70 mb-4">
-              The product you're looking for doesn't exist.
+              The product you&rsquo;re looking for doesn&rsquo;t exist.
             </p>
             <Link
               href="/collection"

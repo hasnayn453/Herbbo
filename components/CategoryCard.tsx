@@ -128,28 +128,28 @@ export default function CategoryCard({
   return (
     <Link
       href={category.href}
-      className="group relative block rounded-2xl overflow-hidden border border-solid border-accent bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-primary/50"
+      className="group relative block rounded-2xl overflow-hidden border border-solid border-accent bg-white shadow-sm motion-safe:transition-all motion-safe:duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-primary/50"
     >
       {/* Illustration background block */}
       <div
-        className={`relative h-32 ${category.bg} overflow-hidden`}
+        className={`relative h-32 ${category.bg} overflow-hidden motion-safe:transition-all motion-safe:duration-300 group-hover:scale-105`}
       >
-        <div className="absolute inset-0 bg-white/20" />
-        <div className="flex items-center justify-center h-full">
+        <div className="absolute inset-0 bg-white/20 motion-safe:transition-opacity motion-safe:duration-300 group-hover:opacity-0" />
+        <div className="flex items-center justify-center h-full motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-110">
           <CategoryIcon iconKey={category.iconKey} />
         </div>
       </div>
 
       {/* Content below illustration */}
       <div className="p-5 flex flex-col items-center text-center h-full">
-        <h3 className={`${category.text} font-bold text-lg leading-tight mb-2 group-hover:text-primary transition-colors`}>
+        <h3 className={`${category.text} font-bold text-lg leading-tight mb-2 group-hover:text-primary motion-safe:transition-colors motion-safe:duration-200`}>
           {category.name}
         </h3>
         <div className="flex items-center justify-center gap-1">
           <span className="text-primary font-medium">Shop</span>
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            className="h-3.5 w-3.5 text-primary"
+            className="h-3.5 w-3.5 text-primary motion-safe:transition-transform motion-safe:duration-300 group-hover:translate-x-1"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"

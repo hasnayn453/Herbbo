@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   const db = readDb();
 
   // Check if user already exists
-  if (db.users.find((u: any) => u.email === email)) {
+  if (db.users.find((u: { email: string }) => u.email === email)) {
     return NextResponse.json(
       { error: "User already exists with this email" },
       { status: 409 }

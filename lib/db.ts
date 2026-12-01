@@ -4,6 +4,10 @@ import bcrypt from "bcryptjs";
 
 const DB_PATH = path.join(process.cwd(), "data/db.json");
 
+async function hashPassword(password: string): Promise<string> {
+  return await bcrypt.hash(password, 10);
+}
+
 async function hashAdminPassword(): Promise<string> {
   const adminPassword = process.env.ADMIN_PASSWORD;
   if (!adminPassword) {
@@ -12,77 +16,8 @@ async function hashAdminPassword(): Promise<string> {
   return await bcrypt.hash(adminPassword, 10);
 }
 
-const products = [
-  {
-    id: "hungrez-weight-gain",
-    name: "Hungrez Weight Gain",
-    image: "/images/products/product-placeholder.svg",
-    price: 2450,
-    rating: 4.5,
-    reviews: 128,
-    status: "in-stock",
-    category: "weight-gain",
-  },
-  {
-    id: "ashwagandha-capsules",
-    name: "Ashwagandha Capsules",
-    image: "/images/products/product-placeholder.svg",
-    price: 1200,
-    rating: 4.7,
-    reviews: 204,
-    status: "sale",
-    category: "men-health",
-  },
-  {
-    id: "fertilx",
-    name: "Fertilex",
-    image: "/images/products/product-placeholder.svg",
-    price: 1850,
-    rating: 4.3,
-    reviews: 86,
-    status: "sold-out",
-    category: "women-health",
-  },
-  {
-    id: "maca-root",
-    name: "Maca Root",
-    image: "/images/products/product-placeholder.svg",
-    price: 1550,
-    rating: 4.6,
-    reviews: 157,
-    status: "in-stock",
-    category: "weight-loss",
-  },
-  {
-    id: "sperm-count-kit",
-    name: "Sperm Count Kit",
-    image: "/images/products/product-placeholder.svg",
-    price: 3200,
-    rating: 4.8,
-    reviews: 92,
-    status: "sale",
-    category: "men-health",
-  },
-  {
-    id: "royal-jelly",
-    name: "Royal Jelly",
-    image: "/images/products/product-placeholder.svg",
-    price: 1900,
-    rating: 4.4,
-    reviews: 113,
-    status: "in-stock",
-    category: "women-health",
-  },
-];
-
-const categories = [
-  { id: "women-health", name: "Women Health" },
-  { id: "men-health", name: "Men Health" },
-  { id: "weight-gain", name: "Weight Gain" },
-  { id: "weight-loss", name: "Weight Loss" },
-  { id: "beauty-products", name: "Beauty Products" },
-  { id: "digestive-health", name: "Digestive Health" },
-];
+const products: { id: string; name: string; image: string; price: number; rating: number; reviews: number; status: string; category: string; description?: string }[] = [];
+const categories: { id: string; name: string }[] = [];
 
 async function getSeedData() {
   const adminHash = await hashAdminPassword();
@@ -105,6 +40,12 @@ async function getSeedData() {
       },
     ],
     orders: [],
+    site_settings: {
+      whatsappNumber: "+92 371 1327029",
+      defaultGreeting: "Hello",
+      instagramUrl: "https://www.instagram.com/herbbo.commm?utm_source=qr&gwpx=MW9waGx5aHk1b3M2",
+      tiktokUrl: "https://www.tiktok.com/@herbbo3242?_r=1&_t=ZS-95dgMlHRCjc",
+    },
   };
 }
 

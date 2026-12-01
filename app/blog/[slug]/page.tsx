@@ -12,13 +12,13 @@ export default function BlogDetailPage({ params }: { params: { slug: string } })
           <h1 className="text-2xl font-bold text-[#0f172a] mb-6">Blog Post Not Found</h1>
           <div className="bg-white rounded-xl border border-solid border-accent p-6 shadow-sm">
             <p className="text-[#0f172a]/70 mb-4">
-              The blog post you're looking for doesn't exist.
+              The blog post you&rsquo;re looking for doesn&rsquo;t exist.
             </p>
             <Link
-              href="/blogs"
+              href="/"
               className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-primary text-white font-semibold hover:bg-secondary transition-colors"
             >
-              Back to Blogs <span aria-hidden="true">→</span>
+              Back to Home <span aria-hidden="true">→</span>
             </Link>
           </div>
         </main>
@@ -31,10 +31,10 @@ export default function BlogDetailPage({ params }: { params: { slug: string } })
       <main className="flex-1 max-w-3xl mx-auto px-4 py-12">
         <nav className="mb-8">
           <Link
-            href="/blogs"
+            href="/"
             className="text-sm text-accent/70 hover:text-primary transition-colors"
           >
-            ← Back to Blogs
+            ← Back to Home
           </Link>
         </nav>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Layout from "./layout";
+import FloatingWhatsApp from "./FloatingWhatsApp";
 import { useState } from "react";
 
 export default function ClientLayout({
@@ -9,15 +10,14 @@ export default function ClientLayout({
   children: React.ReactNode;
 }) {
   const [cartOpen, setCartOpen] = useState(false);
-  const [whatsappOpen, setWhatsAppOpen] = useState(true);
 
   return (
     <Layout
-      children={children}
       cartOpen={cartOpen}
       setCartOpen={setCartOpen}
-      whatsappOpen={whatsappOpen}
-      setWhatsAppOpen={setWhatsAppOpen}
-    />
+    >
+      {children}
+      <FloatingWhatsApp />
+    </Layout>
   );
 }

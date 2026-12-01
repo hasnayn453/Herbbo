@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import { useCart } from "./CartContext";
 
@@ -50,12 +50,7 @@ export default function CartDrawer({
   isOpen: boolean;
   onClose: () => void;
 }) {
-  const [mounted, setMounted] = useState(false);
   const { state, remove, increment, decrement, clear } = useCart();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -66,7 +61,7 @@ export default function CartDrawer({
     return () => window.removeEventListener("keydown", onKey);
   }, [isOpen, onClose]);
 
-  if (!mounted || !isOpen) return null;
+  if (!isOpen) return null;
 
   const itemCount = state.items.reduce((sum, i) => sum + i.qty, 0);
   const subtotal = state.items.reduce((sum, i) => sum + i.price * i.qty, 0);
@@ -85,15 +80,15 @@ export default function CartDrawer({
       aria-modal="true"
       aria-label="Shopping cart"
     >
-      {/* Backdrop */}
+      {/* Backdrop overlay — fades in/out with motion-safe */}
       <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+        className="absolute inset-0 motion-safe:transition-opacity motion-safe:duration-300 motion-safe:ease-in-out bg-black/40 backdrop-blur-sm opacity-100"
         onClick={onClose}
       />
 
-      {/* Drawer panel */}
+      {/* Drawer panel — slides in from right */}
       <div
-        className="absolute right-0 top-0 bottom-0 w-full md:w-[420px] bg-white shadow-2xl transform transition-transform duration-300 translate-x-0"
+        className="absolute right-0 top-0 bottom-0 w-full md:w-[420px] bg-white shadow-2xl transform motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-in-out motion-safe:translate-x-0"
         style={{ boxShadow: "20px 0 60px rgba(0,0,0,0.2)" }}
       >
         {/* Header */}
@@ -144,13 +139,13 @@ export default function CartDrawer({
               {state.items.map((item) => (
                 <div
                   key={item.id}
-                  className="flex gap-4 items-start"
+                  className="flex gap-4 items-start motion-safe:transition-all motion-safe:duration-300 hover:shadow-md hover:-translate-x-1"
                 >
                   <div className="relative h-16 w-16 flex-shrink-0 rounded-lg overflow-hidden border border-solid border-accent">
                     <img
                       src={item.image}
                       alt={item.name}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover motion-safe:group-hover:scale-103 motion-safe:transition-transform motion-safe:duration-400 motion-safe:ease-out"
                     />
                   </div>
                   <div className="flex flex-col gap-1 min-w-0">
@@ -161,7 +156,7 @@ export default function CartDrawer({
                       <button
                         type="button"
                         onClick={() => remove(item.id)}
-                        className="text-accent hover:text-primary transition-colors p-1"
+                        className="text-accent hover:text-primary transition-colors p-1 motion-safe:transition-colors motion-safe:duration-200"
                         aria-label={`Remove ${item.name}`}
                       >
                         <CloseIcon />
@@ -172,18 +167,18 @@ export default function CartDrawer({
                       <button
                         type="button"
                         onClick={() => decrement(item.id)}
-                        className="flex h-7 w-7 items-center justify-center rounded-md bg-accent text-[#0f172a] text-sm font-bold hover:bg-secondary transition-colors"
+                        className="flex h-7 w-7 items-center justify-center rounded-md bg-accent text-[#0f172a] text-sm font-bold hover:bg-secondary transition-colors motion-safe:active:scale-95 motion-safe:transition-transform motion-safe:duration-150"
                         aria-label={`Decrease ${item.name} quantity`}
                       >
                         <MinusIcon />
                       </button>
-                      <span className="font-medium text-[#0f172a] min-w-[20px] text-center">
+                      <span className="font-medium text-[#0f172a] min-w-[20px] text-center motion-safe:transition-all motion-safe:duration-150">
                         {item.qty}
                       </span>
                       <button
                         type="button"
                         onClick={() => increment(item.id)}
-                        className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-white text-sm font-bold hover:bg-secondary transition-colors"
+                        className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-white text-sm font-bold hover:bg-secondary transition-colors motion-safe:active:scale-95 motion-safe:transition-transform motion-safe:duration-150"
                         aria-label={`Increase ${item.name} quantity`}
                       >
                         <PlusIcon />

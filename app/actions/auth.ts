@@ -47,7 +47,7 @@ export async function login(email: string, password: string) {
   }
 
   const db = readDb();
-  const user = db.users.find((u: any) => u.email === email);
+  const user = db.users.find((u: { email: string }) => u.email === email);
 
   if (!user) {
     return { error: "Invalid credentials" };
@@ -87,7 +87,7 @@ export async function register(email: string, password: string, name: string) {
 
   const db = readDb();
 
-  if (db.users.find((u: any) => u.email === email)) {
+  if (db.users.find((u: { email: string }) => u.email === email)) {
     return { error: "User already exists with this email" };
   }
 

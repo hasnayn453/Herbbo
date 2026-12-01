@@ -1,0 +1,30 @@
+doca-common:
+  name: doca-common
+  color: teal-500
+doca-flow:
+  name: doca-flow
+  color: blue-500
+doca-rdma:
+  name: doca-rdma
+  color: green-500
+doca-eth:
+  name: doca-eth
+  color: violet-500
+doca-comch:
+  name: doca-comch
+  color: cyan-500
+doca-rdmi:
+  name: doca-rdmi
+  color: indigo-500
+doca-rmax:
+  name: doca-rmax
+  color: amber-500
+doca-mgmt:
+  name: doca-mgmt
+  color: pink-500
+doca-eth:
+  name: doca-eth
+  color: emerald-500
+doca-sha:
+  name: doca-sha
+  color: rose-500

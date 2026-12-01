@@ -13,21 +13,21 @@ export default function AdminPage() {
     fetch("/api/auth/me")
       .then(async (res) => {
         if (!res.ok) {
-          router.push("/login");
+          router.push("/");
           return;
         }
         return res.json();
       })
       .then((data: { user: { id: string; email: string; role: string } }) => {
         if (data.user.role !== "admin") {
-          router.push("/login");
+          router.push("/");
           return;
         }
         setSession(data.user);
         setLoading(false);
       })
       .catch(() => {
-        router.push("/login");
+        router.push("/");
         setLoading(false);
       });
   }, [router]);

@@ -59,7 +59,7 @@ export async function POST(req: Request) {
   }
 
   const db = readDb();
-  const user = db.users.find((u: any) => u.email === email);
+  const user = db.users.find((u: { email: string }) => u.email === email);
 
   if (!user) {
     return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
@@ -80,7 +80,7 @@ export async function POST(req: Request) {
   response.cookies.set("session", token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    sameSite: "strict",
     maxAge: 60 * 60 * 24 * 7, // 7 days
     path: "/",
   });
