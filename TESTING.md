@@ -33,11 +33,12 @@ npm run dev
 
 ### 1. Django Admin Access
 
-**URL:** `http://localhost:8000/admin/`
+**URL:** `http://localhost:8001/admin/`
 
 **Credentials:**
-- Username: `admin`
-- Password: `admin123`
+- Set via environment variables: `ADMIN_USER`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`
+- Create superuser: `python manage.py shell` then use `create_superuser`
+- Never hardcode credentials in scripts or documentation
 
 **What to test:**
 - [ ] Login successfully
@@ -54,37 +55,37 @@ Test each endpoint with curl, Postman, or browser:
 
 #### GET /api/products/
 ```bash
-curl http://localhost:8000/api/products/
+curl http://localhost:8001/api/products/
 ```
 **Expected:** JSON array of products with fields: id, title, slug, price, status, category, image, etc.
 
 #### GET /api/products/?availability=in-stock
 ```bash
-curl "http://localhost:8000/api/products/?availability=in-stock"
+curl "http://localhost:8001/api/products/?availability=in-stock"
 ```
 **Expected:** Only in-stock products
 
 #### GET /api/products/?price=under-1000
 ```bash
-curl "http://localhost:8000/api/products/?price=under-1000"
+curl "http://localhost:8001/api/products/?price=under-1000"
 ```
 **Expected:** Products under Rs. 1,000
 
 #### GET /api/products/?sort=price-low
 ```bash
-curl "http://localhost:8000/api/products/?sort=price-low"
+curl "http://localhost:8001/api/products/?sort=price-low"
 ```
 **Expected:** Products sorted by price ascending
 
 #### GET /api/settings/
 ```bash
-curl http://localhost:8000/api/settings/
+curl http://localhost:8001/api/settings/
 ```
 **Expected:** JSON with whatsapp_number, whatsapp_message, instagram_url, tiktok_url
 
 #### POST /api/orders/
 ```bash
-curl -X POST http://localhost:8000/api/orders/ \
+curl -X POST http://localhost:8001/api/orders/ \
   -H "Content-Type: application/json" \
   -d '{
     "full_name": "Test User",
@@ -100,7 +101,7 @@ curl -X POST http://localhost:8000/api/orders/ \
 
 #### GET /api/orders/
 ```bash
-curl http://localhost:8000/api/orders/
+curl http://localhost:8001/api/orders/
 ```
 **Expected:** JSON array of all orders
 
@@ -189,12 +190,12 @@ curl http://localhost:8000/api/orders/
 
 ### Get all products
 ```bash
-curl -X GET http://localhost:8000/api/products/ | python -m json.tool
+curl -X GET http://localhost:8001/api/products/ | python -m json.tool
 ```
 
 ### Create a product via API
 ```bash
-curl -X POST http://localhost:8000/api/products/ \
+curl -X POST http://localhost:8001/api/products/ \
   -H "Content-Type: application/json" \
   -d '{
     "title": "Test Product",
@@ -207,7 +208,7 @@ curl -X POST http://localhost:8000/api/products/ \
 
 ### Create an order via API
 ```bash
-curl -X POST http://localhost:8000/api/orders/ \
+curl -X POST http://localhost:8001/api/orders/ \
   -H "Content-Type: application/json" \
   -d '{
     "full_name": "John Doe",
@@ -222,7 +223,7 @@ curl -X POST http://localhost:8000/api/orders/ \
 
 ### Update site settings via API
 ```bash
-curl -X POST http://localhost:8000/api/settings/ \
+curl -X POST http://localhost:8001/api/settings/ \
   -H "Content-Type: application/json" \
   -d '{
     "whatsapp_number": "+923001234567",

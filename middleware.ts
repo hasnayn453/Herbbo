@@ -1,19 +1,31 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-export function middleware(request: NextRequest) {
+// Build CSP connect-src from environment variables with localhost fallbacks
+const apiOrigin = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000";
+const siteOrigin = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+
+const connectSrcList = ["'self'"];
+if (apiOrigin && apiOrigin !== "http://localhost:3000") {
+  connectSrcList.push(apiOrigin);
+}
+if (siteOrigin && siteOrigin !== "http://localhost:3000") {
+  connectSrcList.push(siteOrigin);
+}
+
+export function middleware(_request: NextRequest) {
   const response = NextResponse.next();
 
-  // Security headers
+  // Strict Content Security Policy — no unsafe-inline, no unsafe-eval
   response.headers.set(
     "Content-Security-Policy",
     [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://vercel.live https://*.vercel.app",
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "script-src 'self'",
+      "style-src 'self'",
       "font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com",
       "img-src 'self' data: https: blob:",
-      "connect-src 'self' https://*.vercel.app https://api.vercel.com",
+      `connect-src ${connectSrcList.join(" ")}`,
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",

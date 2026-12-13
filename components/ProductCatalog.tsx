@@ -1,10 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import Image from "next/image";
 import ProductCard from "./ProductCard";
 import { useEffect, useState } from "react";
-import { API_BASE_URL } from "@/lib/config";
 import { StaggeredReveal } from "./ScrollReveal";
 
 type Product = {
@@ -20,55 +17,33 @@ type Product = {
   stock?: number;
 };
 
-type DjangoProduct = {
-  id: number;
-  title: string;
-  image?: string | null;
-  price: number | string;
-  rating?: number | string;
-  reviews?: number | string;
-  is_on_sale?: boolean;
-  in_stock?: boolean;
-  category?: string | null;
-  compare_at_price?: number | string;
-  stock_quantity?: number | string;
-};
-
 export default function ProductCatalog() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch(`${API_BASE_URL}/api/products/`)
+    let cancelled = false;
+    fetch("/api/products")
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
       })
-      .then((data: DjangoProduct[]) => {
-        const mapped = data.map((p) => ({
-          id: String(p.id),
-          name: p.title,
-          image: p.image || "/images/products/product-placeholder.svg",
-          price: Number(p.price),
-          rating: Number(p.rating || 0),
-          reviews: Number(p.reviews || 0),
-          status: (p.in_stock ? (p.is_on_sale ? "sale" : "in-stock") : "sold-out") as "in-stock" | "sold-out" | "sale",
-          category: p.category || "",
-          originalPrice: p.compare_at_price ? Number(p.compare_at_price) : undefined,
-          stock: p.stock_quantity ? Number(p.stock_quantity) : undefined,
-        }));
-        setProducts(mapped);
+      .then((data: Product[]) => {
+        if (cancelled) return;
+        setProducts(data);
         setLoading(false);
       })
       .catch((err) => {
+        if (cancelled) return;
         console.error("Failed to fetch products:", err);
         let errorMsg = "Unable to load products.";
         if (err.message) {
           if (err.message.startsWith("HTTP ")) {
             errorMsg = `Unable to load products. Server returned ${err.message}.`;
           } else if (err.message.includes("fetch")) {
-            errorMsg = "Unable to connect to the Django backend. Is it running on port 8001?";
+            errorMsg =
+              "Unable to connect to the server. Is it running?";
           } else {
             errorMsg = `Unable to load products: ${err.message}`;
           }
@@ -76,7 +51,10 @@ export default function ProductCatalog() {
         setError(errorMsg);
         setLoading(false);
       });
-  }, [API_BASE_URL]);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <section className="py-16 bg-white">
@@ -97,7 +75,9 @@ export default function ProductCatalog() {
         ) : error ? (
           <div className="flex flex-col items-center justify-center py-20 text-center">
             <div className="bg-red-50 border border-solid border-red-200 rounded-lg p-6 max-w-md mx-auto">
-              <h3 className="text-red-800 font-bold text-lg mb-2">Unable to load products</h3>
+              <h3 className="text-red-800 font-bold text-lg mb-2">
+                Unable to load products
+              </h3>
               <p className="text-red-700 text-sm mb-4">{error}</p>
               <button
                 onClick={() => {

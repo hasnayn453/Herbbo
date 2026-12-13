@@ -12,6 +12,7 @@ export type CartItem = {
 
 type CartState = {
   items: CartItem[];
+  addedItemId: string | null;
 };
 
 type CartAction =
@@ -19,15 +20,16 @@ type CartAction =
   | { type: "REMOVE"; id: string }
   | { type: "INCREMENT"; id: string }
   | { type: "DECREMENT"; id: string }
-  | { type: "CLEAR" };
+  | { type: "CLEAR" }
+  | { type: "SET_ADDED_ITEM"; id: string | null };
 
 const loadCart = (): CartState => {
-  if (typeof window === "undefined") return { items: [] };
+  if (typeof window === "undefined") return { items: [], addedItemId: null };
   try {
     const raw = localStorage.getItem("herbbo_cart");
-    return raw ? JSON.parse(raw) : { items: [] };
+    return raw ? JSON.parse(raw) : { items: [], addedItemId: null };
   } catch {
-    return { items: [] };
+    return { items: [], addedItemId: null };
   }
 };
 
@@ -44,31 +46,36 @@ function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
     case "ADD": {
       const existing = state.items.find((i) => i.id === action.item.id);
-      if (existing) {
-        return {
-          items: state.items.map((i) =>
-            i.id === action.item.id ? { ...i, qty: i.qty + 1 } : i
-          ),
-        };
-      }
-      return { items: [...state.items, { ...action.item, qty: 1 }] };
+      return {
+        ...state,
+        addedItemId: action.item.id,
+        items: existing
+          ? state.items.map((i) =>
+              i.id === action.item.id ? { ...i, qty: i.qty + 1 } : i
+            )
+          : [...state.items, { ...action.item, qty: 1 }],
+      };
     }
     case "REMOVE":
-      return { items: state.items.filter((i) => i.id !== action.id) };
+      return { ...state, items: state.items.filter((i) => i.id !== action.id) };
     case "INCREMENT":
       return {
+        ...state,
         items: state.items.map((i) =>
           i.id === action.id ? { ...i, qty: i.qty + 1 } : i
         ),
       };
     case "DECREMENT":
       return {
+        ...state,
         items: state.items
           .map((i) => (i.id === action.id ? { ...i, qty: i.qty - 1 } : i))
           .filter((i) => i.qty > 0),
       };
     case "CLEAR":
-      return { items: [] };
+      return { ...state, items: [] };
+    case "SET_ADDED_ITEM":
+      return { ...state, addedItemId: action.id };
     default:
       return state;
   }
@@ -83,6 +90,7 @@ const CartContext = createContext<{
   clear: () => void;
   itemCount: number;
   subtotal: number;
+  addedItemId: string | null;
 } | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
@@ -91,6 +99,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     saveCart(state);
   }, [state]);
+
+  // Auto-clear the "just added" confirmation after 1 second
+  useEffect(() => {
+    if (!state.addedItemId) return;
+    const timer = setTimeout(() => {
+      dispatch({ type: "SET_ADDED_ITEM", id: null });
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [state.addedItemId]);
 
   const itemCount = state.items.reduce((sum, i) => sum + i.qty, 0);
   const subtotal = state.items.reduce(
@@ -106,7 +123,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   return (
     <CartContext.Provider
-      value={{ state, add, remove, increment, decrement, clear, itemCount, subtotal }}
+      value={{
+        state,
+        add,
+        remove,
+        increment,
+        decrement,
+        clear,
+        itemCount,
+        subtotal,
+        addedItemId: state.addedItemId,
+      }}
     >
       {children}
     </CartContext.Provider>

@@ -4,6 +4,33 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState, useMemo, useCallback } from "react";
 import ProductCard from "@/components/ProductCard";
+import { getImageUrl } from "@/lib/config";
+
+// Fetch with timeout and retry for resilience on cold-started Render services
+async function fetchWithRetry(
+  url: string,
+  maxRetries = 3,
+  timeoutMs = 15000
+): Promise<Response> {
+  let lastError: Error | null = null;
+  for (let attempt = 0; attempt < maxRetries; attempt++) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, { signal: controller.signal });
+      clearTimeout(timeoutId);
+      if (res.ok) return res;
+      throw new Error(`HTTP ${res.status}`);
+    } catch (err) {
+      lastError = err as Error;
+      clearTimeout(timeoutId);
+      if (attempt < maxRetries - 1) {
+        await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)));
+      }
+    }
+  }
+  throw lastError || new Error("Request failed after retries");
+}
 
 type Product = {
   id: string;
@@ -32,13 +59,31 @@ export default function CollectionPage() {
   const [sortOrder, setSortOrder] = useState<SortOrder>("featured");
 
   useEffect(() => {
-    fetch("/api/products")
+    let cancelled = false;
+    fetchWithRetry("/api/products")
       .then((res) => res.json())
-      .then((data: Product[]) => {
-        setProducts(data);
-        setLoading(false);
+      .then((data: { id: string; title: string; image: string; price: number; rating: number; reviews: number; status: string; category: string; compare_at_price?: number; stock_quantity?: number }[]) => {
+        if (!cancelled) {
+          setProducts(
+            data.map((p) => ({
+              id: p.id,
+              name: p.title,
+              image: getImageUrl(p.image),
+              price: p.price,
+              rating: p.rating,
+              reviews: p.reviews,
+              status: p.status as "in-stock" | "sold-out" | "sale",
+              category: p.category,
+              originalPrice: p.compare_at_price,
+              stock: p.stock_quantity,
+            }))
+          );
+          setLoading(false);
+        }
       })
-      .catch(() => setLoading(false));
+      .catch(() => {
+        if (!cancelled) setLoading(false);
+      });
   }, []);
 
   const filteredAndSorted = useMemo(() => {
@@ -112,8 +157,20 @@ export default function CollectionPage() {
     return (
       <div className="flex flex-col min-h-screen bg-accent font-sans">
         <main className="flex-1 max-w-7xl mx-auto px-4 py-12">
-          <div className="flex flex-col items-center justify-center py-20">
-            <p className="text-[#0f172a]/70">Loading products...</p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="rounded-xl overflow-hidden border border-solid border-accent bg-white shadow-sm animate-pulse">
+                <div className="h-48 bg-accent" />
+                <div className="p-4 flex flex-col gap-2">
+                  <div className="h-4 bg-accent/50 rounded w-3/4" />
+                  <div className="h-3 bg-accent/50 rounded w-1/2 mt-2" />
+                  <div className="h-3 bg-accent/50 rounded w-full mt-1" />
+                  <div className="mt-2">
+                    <div className="h-8 w-full rounded-lg bg-accent/50" />
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </main>
       </div>
@@ -169,7 +226,11 @@ export default function CollectionPage() {
           {/* Availability filter */}
           <div className="relative">
             <button
-              onClick={() => setAvailabilityFilter("all" as const)}
+              onClick={() => {
+                if (availabilityFilter === "all") setAvailabilityFilter("in-stock");
+                else if (availabilityFilter === "in-stock") setAvailabilityFilter("out-of-stock");
+                else setAvailabilityFilter("all");
+              }}
               className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-solid border-accent bg-white text-sm text-[#0f172a] hover:bg-accent/50 transition-colors"
             >
               {availabilityFilter === "all" ? "All Availability" : availabilityFilter === "in-stock" ? "In Stock" : "Out of Stock"}

@@ -1,24 +1,24 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useCart } from "./CartContext";
 
 const navLinks = [
   { name: "Home", href: "/" },
   { name: "Collection", href: "/collection" },
-  { name: "Top selling", href: "/top-selling" },
-  { name: "Weight Loss", href: "/weight-loss" },
-  { name: "Health Guides", href: "/health-guides" },
+  { name: "Weight Gain", href: "/weight-gain" },
 ];
 
 const SearchIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    className="h-5 w-5"
+    className="h-6 w-6"
     fill="none"
     viewBox="0 0 24 24"
     stroke="currentColor"
+    strokeWidth={2}
     aria-hidden="true"
   >
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -28,10 +28,11 @@ const SearchIcon = () => (
 const CartIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    className="h-5 w-5"
+    className="h-6 w-6"
     fill="none"
     viewBox="0 0 24 24"
     stroke="currentColor"
+    strokeWidth={2}
     aria-hidden="true"
   >
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 110 4 2 2 0 010-4z" />
@@ -41,10 +42,11 @@ const CartIcon = () => (
 const MenuIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    className="h-6 w-6"
+    className="h-7 w-7"
     fill="none"
     viewBox="0 0 24 24"
     stroke="currentColor"
+    strokeWidth={2}
     aria-hidden="true"
   >
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
@@ -54,10 +56,11 @@ const MenuIcon = () => (
 const CloseIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    className="h-6 w-6"
+    className="h-7 w-7"
     fill="none"
     viewBox="0 0 24 24"
     stroke="currentColor"
+    strokeWidth={2}
     aria-hidden="true"
   >
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -67,13 +70,14 @@ const CloseIcon = () => (
 export default function Header({ onCartToggle }: { onCartToggle?: (open: boolean) => void }) {
   const { itemCount } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
+  const router = useRouter();
 
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-solid border-accent shadow-sm">
       <div className="px-4 mx-auto max-w-7xl">
         <div className="flex h-16 items-center justify-between">
           <Link href="/" className="flex items-center gap-2" aria-label="Herbbo">
-            <img src="/images/herbbo.png" alt="Herbbo logo" className="h-10 w-auto object-contain" />
+            <img src="/images/herbbo.png" alt="Herbbo logo" className="h-14 w-auto object-contain" />
           </Link>
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#0f172a] max-w-[60vw]">
             {navLinks.map((link) => (
@@ -92,7 +96,7 @@ export default function Header({ onCartToggle }: { onCartToggle?: (open: boolean
             ))}
           </nav>
           <div className="flex items-center gap-4 md:gap-6">
-            <button type="button" className="text-[#0f172a] hover:text-primary transition-colors motion-safe:transition-colors motion-safe:duration-200" aria-label="Search">
+            <button type="button" onClick={() => router.push("/collection")} className="text-[#0f172a] hover:text-primary transition-colors motion-safe:transition-colors motion-safe:duration-200" aria-label="Search">
               <SearchIcon />
             </button>
             <button
@@ -119,30 +123,17 @@ export default function Header({ onCartToggle }: { onCartToggle?: (open: boolean
         </div>
         {menuOpen && (
           <div
-            className="md:hidden fixed inset-0 z-50 bg-secondary/95 flex flex-col motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-in-out"
+            className="md:hidden fixed inset-0 z-50 bg-secondary/95 flex flex-col motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-in-out motion-safe:opacity-100"
             role="dialog"
             aria-modal="true"
-            style={{ animation: "slideInFromRight 0.3s ease-out forwards" }}
           >
-            <style jsx>{`
-              @keyframes slideInFromRight {
-                from {
-                  opacity: 0;
-                  transform: translateX(100%);
-                }
-                to {
-                  opacity: 1;
-                  transform: translateX(0);
-                }
-              }
-            `}</style>
             <div className="flex items-center justify-between px-6 py-4 border-b border-solid border-primary/30">
-              <img src="/images/herbbo.png" alt="Herbbo logo" className="h-8 w-auto" />
+              <img src="/images/herbbo.png" alt="Herbbo logo" className="h-12 w-auto" />
               <button type="button" className="text-white" onClick={() => setMenuOpen(false)} aria-label="Close menu">
                 <CloseIcon />
               </button>
             </div>
-            <nav className="flex-1 flex flex-col gap-1 px-6 py-6 overflow-y-auto">
+            <nav className="flex-1 flex flex-col gap-1 px-6 py-6 overflow-y-auto motion-safe:transition-opacity motion-safe:duration-300 motion-safe:ease-out opacity-100">
               {navLinks.map((link) => (
                 <Link
                   key={link.name}

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useCart } from "./CartContext";
-import { useState } from "react";
+import { getImageUrl } from "@/lib/config";
+import { CheckIcon } from "./Icons";
 
 type Product = {
   id: string;
@@ -23,52 +24,6 @@ type ProductCardProps = {
   viewMode?: "grid" | "list";
 };
 
-const StarRating = ({ rating }: { rating: number }) => {
-  const fullStars = Math.floor(rating);
-  const hasHalf = rating % 1 !== 0;
-  const emptyStars = 5 - fullStars - (hasHalf ? 1 : 0);
-
-  return (
-    <div className="flex items-center gap-1">
-      {[...Array(fullStars)].map((_, i) => (
-        <svg
-          key={i}
-          xmlns="http://www.w3.org/2000/svg"
-          className="h-3.5 w-3.5 fill-current text-amber-500"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279-7.416-3.967-7.417 3.967 1.481-8.279-6.064-5.828 8.332-1.151z" />
-        </svg>
-      ))}
-      {hasHalf && (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          className="h-3.5 w-3.5 fill-current text-amber-500"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path d="M12 17.27L18.18 21l1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
-        </svg>
-      )}
-      {[...Array(emptyStars)].map((_, i) => (
-        <svg
-          key={i}
-          xmlns="http://www.w3.org/2000/svg"
-          className="h-3.5 w-3.5 text-amber-200"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279-7.416-3.967-7.417 3.967 1.481-8.279-6.064-5.828 8.332-1.151z" fill="none" stroke="currentColor" strokeWidth="2" />
-        </svg>
-      ))}
-      <span className="ml-1 text-xs font-medium text-accent/80">
-        ({rating.toFixed(1)})
-      </span>
-    </div>
-  );
-};
-
 const OrderNowButton = ({ isSoldOut, onClick }: { isSoldOut: boolean; onClick: (e: React.MouseEvent) => void }) => {
   return (
     <button
@@ -86,13 +41,23 @@ const OrderNowButton = ({ isSoldOut, onClick }: { isSoldOut: boolean; onClick: (
   );
 };
 
+const AddedToCartBadge = () => (
+  <div className="flex flex-col items-center justify-center gap-1 px-4 py-2.5 rounded-lg bg-emerald-50 border border-solid border-emerald-200">
+    <CheckIcon className="w-5 h-5 text-emerald-600 motion-safe:animate-checkmotion" />
+    <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-tighter">
+      Added
+    </span>
+  </div>
+);
+
 export default function ProductCard({
   product,
   viewMode = "grid",
 }: ProductCardProps) {
-  const { add } = useCart();
+  const { add, addedItemId } = useCart();
   const isSoldOut = product.status === "sold-out";
   const isSale = product.status === "sale";
+  const justAdded = addedItemId === product.id;
   const priceText = new Intl.NumberFormat("en-PK", {
     style: "currency",
     currency: "PKR",
@@ -124,9 +89,9 @@ export default function ProductCard({
       <div className="flex items-center gap-4 p-4 bg-white border border-solid border-accent rounded-xl shadow-sm motion-safe:transition-all motion-safe:duration-300 hover:shadow-md hover:-translate-x-1 hover:bg-accent/10">
         <div className="relative h-24 w-32 flex-shrink-0 rounded-lg overflow-hidden border border-solid border-accent bg-accent">
           <Image
-            src={product.image}
+            src={getImageUrl(product.image)}
             alt={product.name}
-            className="w-full h-full object-cover group-hover:scale-103 motion-safe:transition-transform motion-safe:duration-400 motion-safe:ease-out"
+            className="w-full h-full object-cover group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-400 motion-safe:ease-out"
             fill
             sizes="(max-width: 768px) 33vw, (max-width: 1200px) 25vw, 20vw"
             priority={false}
@@ -168,8 +133,14 @@ export default function ProductCard({
               </span>
             )}
           </div>
+          <div className="mt-2">
+            {justAdded ? (
+              <AddedToCartBadge />
+            ) : (
+              <OrderNowButton isSoldOut={isSoldOut} onClick={handleAdd} />
+            )}
+          </div>
         </div>
-        <OrderNowButton isSoldOut={isSoldOut} onClick={handleAdd} />
       </div>
     );
   }
@@ -184,9 +155,9 @@ export default function ProductCard({
       >
         <div className="relative h-48 overflow-hidden bg-accent">
           <Image
-            src={product.image}
+            src={getImageUrl(product.image)}
             alt={product.name}
-            className="w-full h-full object-cover group-hover:scale-103 motion-safe:transition-transform motion-safe:duration-400 motion-safe:ease-out"
+            className="w-full h-full object-cover group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-400 motion-safe:ease-out"
             fill
             sizes="(max-width: 768px) 33vw, (max-width: 1200px) 25vw, 20vw"
             priority={false}
@@ -231,7 +202,11 @@ export default function ProductCard({
           )}
         </div>
         <div className="mt-2">
-          <OrderNowButton isSoldOut={isSoldOut} onClick={handleAdd} />
+          {justAdded ? (
+            <AddedToCartBadge />
+          ) : (
+            <OrderNowButton isSoldOut={isSoldOut} onClick={handleAdd} />
+          )}
         </div>
       </div>
     </div>

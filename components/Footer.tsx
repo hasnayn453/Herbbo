@@ -3,13 +3,22 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { SOCIAL_LINKS } from "@/lib/config";
+import HealthDisclaimer from "@/components/HealthDisclaimer";
 
 const quickLinks = [
   { name: "Home", href: "/" },
   { name: "Collection", href: "/collection" },
-  { name: "Top selling", href: "/top-selling" },
-  { name: "Weight Loss", href: "/weight-loss" },
-  { name: "Health Guides", href: "/health-guides" },
+  { name: "Weight Gain", href: "/weight-gain" },
+];
+
+const policyLinks = [
+  { name: "About Us", href: "/about" },
+  { name: "FAQ", href: "/faq" },
+  { name: "Privacy Policy", href: "/privacy-policy" },
+  { name: "Return & Refund Policy", href: "/refund-policy" },
+  { name: "Shipping & Delivery", href: "/shipping" },
+  { name: "Terms & Conditions", href: "/terms" },
+  { name: "Contact Us", href: "/contact" },
 ];
 
 export default function Footer() {
@@ -32,9 +41,9 @@ export default function Footer() {
                 <img
                   src="/images/herbbo.png"
                   alt="Herbbo logo"
-                  className="h-8 w-auto object-contain"
+                  className="h-14 w-auto object-contain"
                 />
-                <span className="font-bold text-xl text-primary tracking-wider">
+                <span className="font-medium text-xl text-primary tracking-wider">
                   HERBBO
                 </span>
               </Link>
@@ -48,26 +57,26 @@ export default function Footer() {
                 href={SOCIAL_LINKS.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 flex items-center justify-center hover:opacity-70 transition-opacity"
+                className="w-14 h-14 flex items-center justify-center hover:opacity-70 transition-opacity"
                 aria-label="Instagram"
               >
                 <img
                   src="/images/instagram.png"
                   alt="Instagram"
-                  className="w-6 h-6 object-contain"
+                  className="w-9 h-9 object-contain"
                 />
               </Link>
               <Link
                 href={SOCIAL_LINKS.tiktok}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 flex items-center justify-center hover:opacity-70 transition-opacity"
+                className="w-14 h-14 flex items-center justify-center hover:opacity-70 transition-opacity"
                 aria-label="TikTok"
               >
                 <img
                   src="/images/tiktok.png"
                   alt="TikTok"
-                  className="w-6 h-6 object-contain"
+                  className="w-9 h-9 object-contain"
                 />
               </Link>
             </div>
@@ -104,17 +113,39 @@ export default function Footer() {
               </li>
               <li className="flex items-center gap-2">
                 <span className="flex-shrink-0 text-white">📞</span>
-                <span className="text-white">+92 371 1327029</span>
+                <span className="text-white">
+                  {process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ||
+                    "+92 371 1327029"}
+                </span>
               </li>
               <li className="flex items-center gap-2">
                 <span className="flex-shrink-0 text-white">✉️</span>
-                <span className="text-white">herbbo3241@gmail.com</span>
+                <span className="text-white">
+                  {process.env.NEXT_PUBLIC_SUPPORT_EMAIL ||
+                    "herbbo3241@gmail.com"}
+                </span>
               </li>
             </ul>
           </div>
 
-          {/* Column 4: Empty for spacing */}
-          <div />
+          {/* Column 4: Policies */}
+          <div>
+            <h3 className="text-sm font-bold text-[#0f172a] uppercase tracking-wider mb-4">
+              Policies
+            </h3>
+            <ul className="space-y-2">
+              {policyLinks.map((link) => (
+                <li key={link.name}>
+                  <Link
+                    href={link.href}
+                    className="text-sm text-accent/90 hover:text-primary transition-colors"
+                  >
+                    {link.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         {/* Bottom bar: copyright */}
@@ -125,6 +156,11 @@ export default function Footer() {
               &copy; {year} Herbbo. All rights reserved.
             </p>
           )}
+        </div>
+
+        {/* Health Disclaimer */}
+        <div className="mt-8 pt-8 border-t border-solid border-primary/30">
+          <HealthDisclaimer compact />
         </div>
       </div>
     </footer>

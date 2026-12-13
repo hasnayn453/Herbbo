@@ -1,79 +1,57 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
+import { WhatsAppIcon } from "./Icons";
 import { buildWhatsappUrl } from "@/lib/config";
 import { API_BASE_URL } from "@/lib/config";
+import { useEffect, useState } from "react";
+
+// Fallback WhatsApp number used when settings API is unavailable or returns no number.
+const DEFAULT_WHATSAPP_NUMBER = "+92 371 1327029";
 
 export default function WhatsAppButton({
-  onClose,
+  className,
+  label = "Chat on WhatsApp",
 }: {
-  onClose?: () => void;
+  className?: string;
+  label?: string;
 }) {
   const [whatsappUrl, setWhatsAppUrl] = useState<string | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
     fetch(`${API_BASE_URL}/api/settings/`)
       .then((res) => {
         if (!res.ok) throw new Error("Settings not available");
         return res.json();
       })
-      .then((data: { whatsapp_number?: string; whatsapp_message?: string; defaultGreeting?: string }) => {
-        const number = data?.whatsapp_number || "";
-        const greeting = data?.defaultGreeting || data?.whatsapp_message || "Hello";
-        if (number) {
-          setWhatsAppUrl(buildWhatsappUrl(number, greeting));
-        } else {
-          setWhatsAppUrl(`https://wa.me/?text=${encodeURIComponent(greeting)}`);
-        }
+      .then((data: { whatsapp_number?: string; whatsapp_message?: string }) => {
+        if (cancelled) return;
+        const number = data?.whatsapp_number || DEFAULT_WHATSAPP_NUMBER;
+        const greeting = data?.whatsapp_message || "Hello";
+        setWhatsAppUrl(buildWhatsappUrl(number, greeting));
       })
       .catch(() => {
-        // Always show with fallback URL
-        setWhatsAppUrl(buildWhatsappUrl("+92 371 1327029", "Hello"));
+        if (cancelled) return;
+        setWhatsAppUrl(buildWhatsappUrl(DEFAULT_WHATSAPP_NUMBER, "Hello"));
       });
-  }, [API_BASE_URL]);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   if (!whatsappUrl) return null;
 
   return (
-    <div className="fixed bottom-6 right-6 z-50">
-      {onClose && (
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-1 right-1 p-1 text-white/80 hover:text-white"
-          aria-label="Close"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-3 w-3"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
-        </button>
-      )}
-      <Link
-        href={whatsappUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg hover:bg-[#1eb555] transition-all hover:scale-110 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2"
-        aria-label="Chat with us on WhatsApp"
-      >
-        <img
-          src="/images/whattsapp.png"
-          alt="WhatsApp"
-          className="h-8 w-8 object-contain"
-        />
-      </Link>
-    </div>
+    <Link
+      href={whatsappUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`flex items-center gap-2 rounded-lg border border-solid border-accent bg-white px-5 py-2.5 text-sm font-medium text-[#0B552B] hover:bg-[#0B552B]/10 transition-colors ${className ?? ""}`}
+      aria-label={label}
+    >
+      <WhatsAppIcon className="h-5 w-5 text-[#25D366]" />
+      <span>{label}</span>
+    </Link>
   );
 }

@@ -1,32 +1,20 @@
 import { NextResponse } from "next/server";
-import { requireRole } from "@/app/actions/auth";
-import { readDb, writeDb } from "@/lib/db";
+import { createDbClient } from "@/lib/db/client";
+import * as schema from "@/lib/db/schema";
 
 export async function GET() {
-  const db = readDb();
-  return NextResponse.json(db.site_settings || {});
-}
+  const db = createDbClient();
 
-export async function POST(req: Request) {
-  const auth = await requireRole(["admin"]);
-  if ("unauthorized" in auth) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const settings = await db.select().from(schema.siteSettings).limit(1);
+
+  if (settings.length === 0) {
+    return NextResponse.json({
+      whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "",
+      whatsappMessage: process.env.WHATSAPP_DEFAULT_MESSAGE || "",
+      instagramUrl: "",
+      tiktokUrl: "",
+    });
   }
-  if ("forbidden" in auth) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
 
-  const body = await req.json();
-  const { whatsappNumber, defaultGreeting, instagramUrl, tiktokUrl } = body;
-
-  const db = readDb();
-  db.site_settings = {
-    whatsappNumber: whatsappNumber || "",
-    defaultGreeting: defaultGreeting || "Hello",
-    instagramUrl: instagramUrl || "",
-    tiktokUrl: tiktokUrl || "",
-  };
-  writeDb(db);
-
-  return NextResponse.json(db.site_settings);
+  return NextResponse.json(settings[0]);
 }

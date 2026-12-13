@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useCart } from "./CartContext";
+import { getImageUrl } from "@/lib/config";
 
 const CloseIcon = () => (
   <svg
@@ -143,7 +144,7 @@ export default function CartDrawer({
                 >
                   <div className="relative h-16 w-16 flex-shrink-0 rounded-lg overflow-hidden border border-solid border-accent">
                     <img
-                      src={item.image}
+                      src={getImageUrl(item.image)}
                       alt={item.name}
                       className="w-full h-full object-cover motion-safe:group-hover:scale-103 motion-safe:transition-transform motion-safe:duration-400 motion-safe:ease-out"
                     />

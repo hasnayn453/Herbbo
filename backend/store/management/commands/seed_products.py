@@ -21,7 +21,7 @@ class Command(BaseCommand):
             },
             {
                 "title": "Ashwagandha Capsules",
-                "category": "men-health",
+                "category": "health-guides",
                 "price": 1200,
                 "rating": 4.7,
                 "reviews": 204,
@@ -31,7 +31,7 @@ class Command(BaseCommand):
             },
             {
                 "title": "Fertilex",
-                "category": "women-health",
+                "category": "health-guides",
                 "price": 1850,
                 "rating": 4.3,
                 "reviews": 86,
@@ -51,7 +51,7 @@ class Command(BaseCommand):
             },
             {
                 "title": "Sperm Count Kit",
-                "category": "men-health",
+                "category": "health-guides",
                 "price": 3200,
                 "rating": 4.8,
                 "reviews": 92,
@@ -61,7 +61,7 @@ class Command(BaseCommand):
             },
             {
                 "title": "Royal Jelly",
-                "category": "women-health",
+                "category": "health-guides",
                 "price": 1900,
                 "rating": 4.4,
                 "reviews": 113,

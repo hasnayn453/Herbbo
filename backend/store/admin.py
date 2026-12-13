@@ -1,7 +1,7 @@
 """Store app admin."""
 
 from django.contrib import admin
-from .models import Product, Order, SiteSettings
+from .models import Product, Order, SiteSettings, Testimonial
 
 
 @admin.register(Product)
@@ -61,6 +61,24 @@ class SiteSettingsAdmin(admin.ModelAdmin):
         }),
         ('Timestamps', {
             'fields': ('updated_at',),
+            'classes': ('collapse',),
+        }),
+    )
+
+
+@admin.register(Testimonial)
+class TestimonialAdmin(admin.ModelAdmin):
+    list_display = ['customer_name', 'location_or_role', 'product_name', 'rating', 'is_featured', 'created_at']
+    list_filter = ['is_featured', 'rating', 'created_at']
+    search_fields = ['customer_name', 'location_or_role', 'product_name', 'quote']
+    list_editable = ['is_featured', 'rating']
+    readonly_fields = ['created_at']
+    fieldsets = (
+        (None, {
+            'fields': ('customer_name', 'location_or_role', 'product_name', 'rating', 'quote', 'is_featured')
+        }),
+        ('Timestamps', {
+            'fields': ('created_at',),
             'classes': ('collapse',),
         }),
     )

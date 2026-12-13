@@ -4,10 +4,6 @@ import bcrypt from "bcryptjs";
 
 const DB_PATH = path.join(process.cwd(), "data/db.json");
 
-async function hashPassword(password: string): Promise<string> {
-  return await bcrypt.hash(password, 10);
-}
-
 async function hashAdminPassword(): Promise<string> {
   const adminPassword = process.env.ADMIN_PASSWORD;
   if (!adminPassword) {

@@ -99,13 +99,15 @@ if errorlevel 1 (
 )
 echo [OK] Django migrations complete.
 
-:: Create superuser if not exists (skip if already exists)
+:: Create superuser if not exists (uses environment variables for credentials)
 echo Creating superuser (if not exists)...
-echo from django.contrib.auth import get_user_model; User = get_user_model(); User.objects.create_superuser('admin', 'admin@herbbo.pk', 'admin123') if not User.objects.filter(username='admin').exists() else None | python manage.py shell
+echo "Set ADMIN_USER, ADMIN_EMAIL, and ADMIN_PASSWORD environment variables before running."
+echo "Example: set ADMIN_USER=admin && set ADMIN_EMAIL=admin@herbbo.pk && set ADMIN_PASSWORD=<secure>"
+echo from django.contrib.auth import get_user_model; import os; User = get_user_model(); u=os.environ.get('ADMIN_USER','admin'); e=os.environ.get('ADMIN_EMAIL','admin@herbbo.pk'); p=os.environ.get('ADMIN_PASSWORD'); User.objects.create_superuser(u, e, p) if p and not User.objects.filter(username=u).exists() else None | python manage.py shell
 if errorlevel 1 (
-    echo [WARNING] Superuser creation skipped (may already exist).
+    echo [WARNING] Superuser creation skipped (check ADMIN_USER/ADMIN_EMAIL/ADMIN_PASSWORD env vars).
 ) else (
-    echo [OK] Superuser ready (username: admin, password: admin123).
+    echo [OK] Superuser creation attempted. Check Django admin for access.
 )
 
 cd ..
@@ -146,7 +148,7 @@ start "Django Server" cmd /k "python manage.py runserver 8001"
 cd ..
 
 echo [OK] Django server starting on http://localhost:8001
-echo    Admin: http://localhost:8001/admin/ (admin / admin123)
+echo    Admin: http://localhost:8001/admin/ (use ADMIN_USER/ADMIN_PASSWORD env vars)
 echo    API:   http://localhost:8001/api/
 echo.
 

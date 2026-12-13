@@ -1,0 +1,20 @@
+# Herbbo Robots.txt
+User-agent: *
+Allow: /
+
+# Disallow admin and API routes
+Disallow: /admin/
+Disallow: /api/
+
+# Allow public pages
+Allow: /collection
+Allow: /about
+Allow: /faq
+Allow: /privacy-policy
+Allow: /refund-policy
+Allow: /shipping
+Allow: /terms
+Allow: /contact
+Allow: /product/
+
+Sitemap: https://yourdomain.com/sitemap.xml

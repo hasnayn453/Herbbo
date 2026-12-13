@@ -1,4 +1,5 @@
-import HeroBanner from "@/components/HeroBanner";
+import CategoryGrid from "@/components/CategoryGrid";
+import Testimonials from "@/components/Testimonials";
 import TrustBanner from "@/components/TrustBanner";
 import ProductCatalog from "@/components/ProductCatalog";
 import MissionSection from "@/components/MissionSection";
@@ -10,7 +11,25 @@ import Link from "next/link";
 export default function Home() {
   return (
     <div className="flex flex-col flex-1 bg-accent font-sans">
-      <HeroBanner />
+      <ScrollReveal threshold={0.1}>
+        <section className="py-12 md:py-16 bg-accent">
+          <div className="px-4 mx-auto max-w-7xl">
+            <div className="text-center mb-10">
+              <h2 className="mb-4 text-3xl md:text-4xl font-bold text-[#0f172a] leading-tight">
+                Shop by Category
+              </h2>
+              <p className="text-lg text-[#0f172a]/80">
+                Explore our curated wellness categories
+              </p>
+            </div>
+            <CategoryGrid />
+          </div>
+        </section>
+      </ScrollReveal>
+
+      <ScrollReveal threshold={0.1}>
+        <Testimonials />
+      </ScrollReveal>
 
       {/* Promotional overlay moved here (was inside hero banner) */}
       <ScrollReveal threshold={0.1}>
@@ -28,7 +47,7 @@ export default function Home() {
               </p>
               <Link
                 href="/collection"
-                className="inline-flex items-center justify-center gap-2 px-8 py-3 bg-emerald-500 text-white font-bold text-lg rounded-full shadow-xl hover:bg-emerald-600 transition-all active:scale-95"
+                className="inline-flex items-center justify-center gap-2 px-8 py-3 bg-emerald-500 text-white font-bold text-lg rounded-full shadow-xl motion-safe:transition-all motion-safe:duration-150 motion-safe:active:scale-95 hover:bg-emerald-600"
               >
                 SHOP NOW <span aria-hidden="true">→</span>
               </Link>

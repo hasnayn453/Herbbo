@@ -6,32 +6,34 @@ import { useRouter } from "next/navigation";
 
 type Order = {
   id: string;
-  customerName: string;
-  customerEmail: string;
-  customerPhone: string;
-  customerAddress: string;
+  fullName: string;
+  phoneNumber: string;
+  deliveryAddress: string;
+  email: string;
   items: string;
-  total: number;
+  totalAmount: number;
   status: string;
   createdAt: string;
 };
 
 type Product = {
   id: string;
-  name: string;
+  title: string;
   image: string;
   price: number;
   category: string;
   status: string;
-  stock: number;
+  stockQuantity: number;
   rating: number;
   reviews: number;
   description?: string;
+  slug?: string;
 };
 
 type SiteSettings = {
+  id: string;
   whatsappNumber: string;
-  defaultGreeting: string;
+  whatsappMessage: string;
   instagramUrl: string;
   tiktokUrl: string;
 };
@@ -43,52 +45,14 @@ export default function AdminDashboard() {
   const [tab, setTab] = useState<Tab>("orders");
   const [orders, setOrders] = useState<Order[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
-  const [settings, setSettings] = useState<SiteSettings>({
-    whatsappNumber: "",
-    defaultGreeting: "Hello",
-    instagramUrl: "",
-    tiktokUrl: "",
-  });
+  const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showAddProduct, setShowAddProduct] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
-    fetch("/api/admin/orders")
-      .then(async (res) => {
-        if (res.status === 401 || res.status === 403) {
-          router.push("/");
-          return;
-        }
-        return res.json();
-      })
-      .then((data: Order[]) => {
-        if (!cancelled) {
-          setOrders(data);
-          setLoading(false);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setError("Failed to load orders");
-          setLoading(false);
-        }
-      });
-    fetch("/api/products").then((res) => res.json()).then((data: Product[]) => {
-      if (!cancelled) setProducts(data);
-    }).catch(() => {
-      if (!cancelled) setLoading(false);
-    });
-    fetch("/api/settings")
-      .then((res) => res.json())
-      .then((data: SiteSettings) => {
-        if (!cancelled) setSettings(data);
-      })
-    return () => {
-      cancelled = true;
-    };
+    refreshData();
   }, [router]);
 
   const formatPrice = (price: number) =>
@@ -106,17 +70,22 @@ export default function AdminDashboard() {
         body: JSON.stringify({ status: newStatus }),
       });
       if (res.ok) {
-        setOrders(orders.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o)));
+        await refreshData();
+      } else {
+        setError("Failed to update order status");
       }
     } catch {
       setError("Failed to update order status");
     }
   };
 
-  const handleSaveProduct = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSaveProduct = async (
+    e: React.FormEvent<HTMLFormElement>,
+  ) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    const name = formData.get("name") as string;
+    const title = formData.get("title") as string;
+    const slug = formData.get("slug") as string;
     const price = formData.get("price") as string;
     const stock = formData.get("stock") as string;
     const category = formData.get("category") as string;
@@ -124,50 +93,122 @@ export default function AdminDashboard() {
     const image = formData.get("image") as string;
     const description = formData.get("description") as string;
 
-    if (editingProduct) {
-      await fetch(`/api/products?id=${editingProduct.id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, price, stock, category, status, image, description }),
-      });
+    try {
+      if (editingProduct) {
+        const res = await fetch(
+          `/api/admin/products/${editingProduct.id}`,
+          {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title,
+              slug,
+              price: parseFloat(price),
+              stockQuantity: parseInt(stock) || 0,
+              category,
+              status,
+              image,
+              description,
+            }),
+          },
+        );
+        if (!res.ok) throw new Error("Update failed");
+      } else {
+        const res = await fetch("/api/admin/products", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title,
+            slug,
+            price: parseFloat(price),
+            stockQuantity: parseInt(stock) || 0,
+            category,
+            status,
+            image,
+            description,
+          }),
+        });
+        if (!res.ok) throw new Error("Create failed");
+      }
+
+      setShowAddProduct(false);
       setEditingProduct(null);
-    } else {
-      await fetch("/api/products", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, price, stock, category, status, image }),
-      });
+      await refreshData();
+    } catch {
+      setError("Failed to save product");
     }
-    setShowAddProduct(false);
-    // Refresh products
-    fetch("/api/products").then((res) => res.json()).then((data: Product[]) => setProducts(data));
   };
+
+  async function refreshData() {
+    try {
+      setLoading(true);
+      setError(null);
+
+      const [ordersRes, productsRes, settingsRes] = await Promise.all([
+        fetch("/api/admin/orders"),
+        fetch("/api/admin/products"),
+        fetch("/api/admin/settings"),
+      ]);
+
+      if (ordersRes.status === 401 || ordersRes.status === 403) {
+        router.push("/");
+        return;
+      }
+
+      const ordersData: Order[] = await ordersRes.json();
+      const productsData: Product[] = await productsRes.json();
+      const settingsData: SiteSettings = await settingsRes.json();
+
+      setOrders(ordersData);
+      setProducts(productsData);
+      setSettings(settingsData);
+    } catch {
+      setError("Failed to refresh data");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   const handleDeleteProduct = async (id: string) => {
     if (!confirm("Delete this product?")) return;
-    await fetch(`/api/products?id=${id}`, { method: "DELETE" });
-    setProducts(products.filter((p) => p.id !== id));
+    try {
+      const res = await fetch(`/api/admin/products/${id}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        await refreshData();
+      } else {
+        setError("Failed to delete product");
+      }
+    } catch {
+      setError("Failed to delete product");
+    }
   };
 
-  const handleSaveSettings = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSaveSettings = async (
+    e: React.FormEvent<HTMLFormElement>,
+  ) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    await fetch("/api/settings", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        whatsappNumber: formData.get("whatsappNumber"),
-        defaultGreeting: formData.get("defaultGreeting"),
-        instagramUrl: formData.get("instagramUrl"),
-        tiktokUrl: formData.get("tiktokUrl"),
-      }),
-    });
-    setSettings({
-      whatsappNumber: formData.get("whatsappNumber") as string,
-      defaultGreeting: formData.get("defaultGreeting") as string,
-      instagramUrl: formData.get("instagramUrl") as string,
-      tiktokUrl: formData.get("tiktokUrl") as string,
-    });
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          whatsappNumber: formData.get("whatsappNumber"),
+          whatsappMessage: formData.get("defaultGreeting"),
+          instagramUrl: formData.get("instagramUrl"),
+          tiktokUrl: formData.get("tiktokUrl"),
+        }),
+      });
+      if (res.ok) {
+        await refreshData();
+      } else {
+        setError("Failed to save settings");
+      }
+    } catch {
+      setError("Failed to save settings");
+    }
   };
 
   if (loading) {
@@ -185,7 +226,9 @@ export default function AdminDashboard() {
       <div className="flex flex-col min-h-screen bg-accent font-sans">
         <main className="flex-1 max-w-4xl mx-auto px-4 py-12">
           <div className="bg-white rounded-xl border border-solid border-accent p-6 shadow-sm">
-            <h1 className="text-2xl font-bold text-[#0f172a] mb-4">Admin Dashboard</h1>
+            <h1 className="text-2xl font-medium text-[#0f172a] mb-4">
+              Admin Dashboard
+            </h1>
             <p className="text-red-600">{error}</p>
           </div>
         </main>
@@ -197,7 +240,9 @@ export default function AdminDashboard() {
     <div className="flex flex-col min-h-screen bg-accent font-sans">
       <main className="flex-1 max-w-7xl mx-auto px-4 py-12">
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-bold text-[#0f172a]">Admin Dashboard</h1>
+          <h1 className="text-2xl font-medium text-[#0f172a]">
+            Admin Dashboard
+          </h1>
           <div className="flex gap-2">
             <button
               type="button"
@@ -235,14 +280,30 @@ export default function AdminDashboard() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-accent/50 border-b border-solid border-accent">
-                  <th className="px-4 py-3 text-sm font-semibold text-[#0f172a]/70">Order ID</th>
-                  <th className="px-4 py-3 text-sm font-semibold text-[#0f172a]/70">Customer</th>
-                  <th className="px-4 py-3 text-sm font-semibold text-[#0f172a]/70">Phone</th>
-                  <th className="px-4 py-3 text-sm font-semibold text-[#0f172a]/70">Email</th>
-                  <th className="px-4 py-3 text-sm font-semibold text-[#0f172a]/70">Items</th>
-                  <th className="px-4 py-3 text-sm font-semibold text-[#0f172a]/70">Total</th>
-                  <th className="px-4 py-3 text-sm font-semibold text-[#0f172a]/70">Status</th>
-                  <th className="px-4 py-3 text-sm font-semibold text-[#0f172a]/70">Date</th>
+                  <th className="px-4 py-3 text-sm font-medium text-[#0f172a]/70">
+                    Order ID
+                  </th>
+                  <th className="px-4 py-3 text-sm font-medium text-[#0f172a]/70">
+                    Customer
+                  </th>
+                  <th className="px-4 py-3 text-sm font-medium text-[#0f172a]/70">
+                    Phone
+                  </th>
+                  <th className="px-4 py-3 text-sm font-medium text-[#0f172a]/70">
+                    Email
+                  </th>
+                  <th className="px-4 py-3 text-sm font-medium text-[#0f172a]/70">
+                    Items
+                  </th>
+                  <th className="px-4 py-3 text-sm font-medium text-[#0f172a]/70">
+                    Total
+                  </th>
+                  <th className="px-4 py-3 text-sm font-medium text-[#0f172a]/70">
+                    Status
+                  </th>
+                  <th className="px-4 py-3 text-sm font-medium text-[#0f172a]/70">
+                    Date
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -253,22 +314,35 @@ export default function AdminDashboard() {
                     </td>
                   </tr>
                 ) : (
-                  orders?.map((order) => (
-                    <tr key={order.id} className="border-b border-solid border-accent/50 last:border-0">
-                      <td className="px-4 py-3 text-sm text-[#0f172a]">{order.id}</td>
-                      <td className="px-4 py-3 text-sm text-[#0f172a]">{order.customerName}</td>
-                      <td className="px-4 py-3 text-sm text-accent/70">{order.customerPhone}</td>
-                      <td className="px-4 py-3 text-sm text-accent/70">{order.customerEmail}</td>
+                  orders.map((order) => (
+                    <tr
+                      key={order.id}
+                      className="border-b border-solid border-accent/50 last:border-0"
+                    >
+                      <td className="px-4 py-3 text-sm text-[#0f172a]">
+                        {order.id}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-[#0f172a]">
+                        {order.fullName}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-accent/70">
+                        {order.phoneNumber}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-accent/70">
+                        {order.email}
+                      </td>
                       <td className="px-4 py-3 text-sm text-accent/70 max-w-[200px] truncate">
                         {order.items}
                       </td>
-                      <td className="px-4 py-3 text-sm font-semibold text-[#0f172a]">
-                        Rs. {order.total.toLocaleString()}
+                      <td className="px-4 py-3 text-sm font-medium text-[#0f172a]">
+                        Rs. {order.totalAmount.toLocaleString()}
                       </td>
                       <td className="px-4 py-3 text-sm">
                         <select
                           value={order.status}
-                          onChange={(e) => handleUpdateOrderStatus(order.id, e.target.value)}
+                          onChange={(e) =>
+                            handleUpdateOrderStatus(order.id, e.target.value)
+                          }
                           className="text-xs border border-solid border-accent rounded px-2 py-1 bg-white"
                         >
                           <option value="pending">Pending</option>
@@ -278,7 +352,9 @@ export default function AdminDashboard() {
                           <option value="cancelled">Cancelled</option>
                         </select>
                       </td>
-                      <td className="px-4 py-3 text-sm text-accent/60">{order.createdAt}</td>
+                      <td className="px-4 py-3 text-sm text-accent/60">
+                        {order.createdAt}
+                      </td>
                     </tr>
                   ))
                 )}
@@ -291,17 +367,31 @@ export default function AdminDashboard() {
         {tab === "products" && (
           <>
             <div className="p-6 border-b border-solid border-accent">
-              <h2 className="text-lg font-bold text-[#0f172a] mb-4">Manage Products</h2>
+              <h2 className="text-lg font-medium text-[#0f172a] mb-4">
+                Manage Products
+              </h2>
               {showAddProduct || editingProduct ? (
                 <form onSubmit={handleSaveProduct} className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium text-[#0f172a] mb-1">
-                      Product Name
+                      Product Title
                     </label>
                     <input
                       type="text"
-                      name="name"
-                      defaultValue={editingProduct?.name || ""}
+                      name="title"
+                      defaultValue={editingProduct?.title || ""}
+                      required
+                      className="w-full rounded-md border border-solid border-accent bg-white px-3 py-2 text-sm text-[#0f172a] focus:outline-none focus:border-primary"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-[#0f172a] mb-1">
+                      Slug
+                    </label>
+                    <input
+                      type="text"
+                      name="slug"
+                      defaultValue={editingProduct?.slug || ""}
                       required
                       className="w-full rounded-md border border-solid border-accent bg-white px-3 py-2 text-sm text-[#0f172a] focus:outline-none focus:border-primary"
                     />
@@ -325,7 +415,7 @@ export default function AdminDashboard() {
                     <input
                       type="number"
                       name="stock"
-                      defaultValue={editingProduct?.stock ?? 0}
+                      defaultValue={editingProduct?.stockQuantity ?? 0}
                       required
                       className="w-full rounded-md border border-solid border-accent bg-white px-3 py-2 text-sm text-[#0f172a] focus:outline-none focus:border-primary"
                     />
@@ -342,7 +432,9 @@ export default function AdminDashboard() {
                       <option value="weight-loss">Weight Loss</option>
                       <option value="health-guides">Health Guides</option>
                       <option value="top-selling">Top Selling</option>
-                      <option value="collection">Collection</option>
+                      <option value="weight-gain">Weight Gain</option>
+                      <option value="digestive-health">Digestive Health</option>
+                      <option value="beauty-products">Beauty Products</option>
                     </select>
                   </div>
                   <div>
@@ -414,12 +506,24 @@ export default function AdminDashboard() {
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-accent/50 border-b border-solid border-accent">
-                    <th className="px-4 py-3 text-sm font-semibold text-[#0f172a]/70">Name</th>
-                    <th className="px-4 py-3 text-sm font-semibold text-[#0f172a]/70">Price</th>
-                    <th className="px-4 py-3 text-sm font-semibold text-[#0f172a]/70">Stock</th>
-                    <th className="px-4 py-3 text-sm font-semibold text-[#0f172a]/70">Category</th>
-                    <th className="px-4 py-3 text-sm font-semibold text-[#0f172a]/70">Status</th>
-                    <th className="px-4 py-3 text-sm font-semibold text-[#0f172a]/70">Actions</th>
+                    <th className="px-4 py-3 text-sm font-medium text-[#0f172a]/70">
+                      Name
+                    </th>
+                    <th className="px-4 py-3 text-sm font-medium text-[#0f172a]/70">
+                      Price
+                    </th>
+                    <th className="px-4 py-3 text-sm font-medium text-[#0f172a]/70">
+                      Stock
+                    </th>
+                    <th className="px-4 py-3 text-sm font-medium text-[#0f172a]/70">
+                      Category
+                    </th>
+                    <th className="px-4 py-3 text-sm font-medium text-[#0f172a]/70">
+                      Status
+                    </th>
+                    <th className="px-4 py-3 text-sm font-medium text-[#0f172a]/70">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -430,13 +534,20 @@ export default function AdminDashboard() {
                       </td>
                     </tr>
                   ) : (
-                    products?.map((product) => (
-                      <tr key={product.id} className="border-b border-solid border-accent/50 last:border-0">
-                        <td className="px-4 py-3 text-sm text-[#0f172a]">{product.name}</td>
+                    products.map((product) => (
+                      <tr
+                        key={product.id}
+                        className="border-b border-solid border-accent/50 last:border-0"
+                      >
+                        <td className="px-4 py-3 text-sm text-[#0f172a]">
+                          {product.title}
+                        </td>
                         <td className="px-4 py-3 text-sm text-[#0f172a]">
                           Rs. {product.price.toLocaleString()}
                         </td>
-                        <td className="px-4 py-3 text-sm text-[#0f172a]">{product.stock}</td>
+                        <td className="px-4 py-3 text-sm text-[#0f172a]">
+                          {product.stockQuantity}
+                        </td>
                         <td className="px-4 py-3 text-sm text-accent/70 capitalize">
                           {product.category}
                         </td>
@@ -473,7 +584,9 @@ export default function AdminDashboard() {
         {/* Settings Tab */}
         {tab === "settings" && (
           <div className="bg-white rounded-xl border border-solid border-accent shadow-sm overflow-hidden p-6">
-            <h2 className="text-lg font-bold text-[#0f172a] mb-6">Site Settings</h2>
+            <h2 className="text-lg font-medium text-[#0f172a] mb-6">
+              Site Settings
+            </h2>
             <form onSubmit={handleSaveSettings} className="space-y-6 max-w-xl">
               <div>
                 <label className="block text-sm font-medium text-[#0f172a] mb-1">
@@ -482,7 +595,7 @@ export default function AdminDashboard() {
                 <input
                   type="text"
                   name="whatsappNumber"
-                  defaultValue={settings.whatsappNumber}
+                  defaultValue={settings?.whatsappNumber || ""}
                   placeholder="+92 371 1327029"
                   className="w-full rounded-md border border-solid border-accent bg-white px-3 py-2 text-sm text-[#0f172a] focus:outline-none focus:border-primary"
                 />
@@ -497,8 +610,8 @@ export default function AdminDashboard() {
                 <input
                   type="text"
                   name="defaultGreeting"
-                  defaultValue={settings.defaultGreeting}
-                  placeholder="Hello"
+                  defaultValue={settings?.whatsappMessage || ""}
+                  placeholder="Hi Herbbo! I would like to ask about your products..."
                   className="w-full rounded-md border border-solid border-accent bg-white px-3 py-2 text-sm text-[#0f172a] focus:outline-none focus:border-primary"
                 />
                 <p className="text-xs text-accent/60 mt-1">
@@ -512,7 +625,7 @@ export default function AdminDashboard() {
                 <input
                   type="url"
                   name="instagramUrl"
-                  defaultValue={settings.instagramUrl}
+                  defaultValue={settings?.instagramUrl || ""}
                   placeholder="https://www.instagram.com/herbbo.commm"
                   className="w-full rounded-md border border-solid border-accent bg-white px-3 py-2 text-sm text-[#0f172a] focus:outline-none focus:border-primary"
                 />
@@ -524,7 +637,7 @@ export default function AdminDashboard() {
                 <input
                   type="url"
                   name="tiktokUrl"
-                  defaultValue={settings.tiktokUrl}
+                  defaultValue={settings?.tiktokUrl || ""}
                   placeholder="https://www.tiktok.com/@herbbo3242"
                   className="w-full rounded-md border border-solid border-accent bg-white px-3 py-2 text-sm text-[#0f172a] focus:outline-none focus:border-primary"
                 />

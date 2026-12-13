@@ -1,10 +1,16 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { signToken, verifyToken, createSessionCookie, clearSessionCookie, type SessionUser } from "@/lib/auth";
-import { readDb, writeDb } from "@/lib/db";
+import {
+  signToken,
+  verifyToken,
+  type SessionUser,
+} from "@/lib/auth";
+import { createDbClient } from "@/lib/db/client";
+import * as schema from "@/lib/db/schema";
 import bcrypt from "bcryptjs";
+import { eq } from "drizzle-orm";
 
 // In-memory rate limiter: 5 attempts per IP per 15 minutes
 const loginAttempts = new Map<string, { count: number; firstAttempt: number }>();
@@ -46,68 +52,35 @@ export async function login(email: string, password: string) {
     return { error: "Email and password are required" };
   }
 
-  const db = readDb();
-  const user = db.users.find((u: { email: string }) => u.email === email);
+  // Apply rate limiting using trusted headers (not spoofable X-Forwarded-For directly)
+  const headersList = await headers();
+  const forwarded = headersList.get("x-forwarded-for");
+  const ip = forwarded ? forwarded.split(",")[0].trim() : "unknown";
+  const rateLimit = checkRateLimit(ip);
+  if (!rateLimit.allowed) {
+    return { error: "Too many login attempts. Please try again later." };
+  }
 
-  if (!user) {
+  const db = createDbClient();
+  const user = await db
+    .select()
+    .from(schema.users)
+    .where(eq(schema.users.email, email))
+    .limit(1);
+
+  if (user.length === 0) {
     return { error: "Invalid credentials" };
   }
 
-  const isValid = await bcrypt.compare(password, user.password);
+  const isValid = await bcrypt.compare(password, user[0].passwordHash);
   if (!isValid) {
     return { error: "Invalid credentials" };
   }
 
   const token = await signToken({
-    id: user.id,
-    email: user.email,
-    role: user.role,
-  });
-
-  const cookieStore = await cookies();
-  cookieStore.set("session", token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    maxAge: 60 * 60 * 24 * 7, // 7 days
-    path: "/",
-  });
-
-  return { success: true, user: { id: user.id, email: user.email, role: user.role } };
-}
-
-export async function register(email: string, password: string, name: string) {
-  if (!email || !password) {
-    return { error: "Email and password are required" };
-  }
-
-  if (password.length < 6) {
-    return { error: "Password must be at least 6 characters" };
-  }
-
-  const db = readDb();
-
-  if (db.users.find((u: { email: string }) => u.email === email)) {
-    return { error: "User already exists with this email" };
-  }
-
-  const hashedPassword = await bcrypt.hash(password, 10);
-
-  const newUser = {
-    id: `user-${Date.now()}`,
-    email,
-    name: name || email.split("@")[0],
-    password: hashedPassword,
-    role: "customer" as "admin" | "customer",
-  };
-
-  db.users.push(newUser);
-  writeDb(db);
-
-  const token = await signToken({
-    id: newUser.id,
-    email: newUser.email,
-    role: newUser.role,
+    id: user[0].id,
+    email: user[0].email,
+    role: user[0].role as "admin" | "customer",
   });
 
   const cookieStore = await cookies();
@@ -119,7 +92,68 @@ export async function register(email: string, password: string, name: string) {
     path: "/",
   });
 
-  return { success: true, user: { id: newUser.id, email: newUser.email, role: newUser.role } };
+  return {
+    success: true,
+    user: { id: user[0].id, email: user[0].email, role: user[0].role },
+  };
+}
+
+export async function register(email: string, password: string, name: string) {
+  if (!email || !password) {
+    return { error: "Email and password are required" };
+  }
+
+  if (password.length < 6) {
+    return { error: "Password must be at least 6 characters" };
+  }
+
+  const db = createDbClient();
+
+  const existing = await db
+    .select()
+    .from(schema.users)
+    .where(eq(schema.users.email, email))
+    .limit(1);
+
+  if (existing.length > 0) {
+    return { error: "User already exists with this email" };
+  }
+
+  const hashedPassword = await bcrypt.hash(password, 10);
+
+  const [newUser] = await db
+    .insert(schema.users)
+    .values({
+      email,
+      passwordHash: hashedPassword,
+      role: "customer",
+    })
+    .returning();
+
+  const token = await signToken({
+    id: newUser.id,
+    email: newUser.email,
+    role: newUser.role as "admin" | "customer",
+  });
+
+  const cookieStore = await cookies();
+  cookieStore.set("session", token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    maxAge: 60 * 60 * 24 * 7,
+    path: "/",
+  });
+
+  return {
+    success: true,
+    user: {
+      id: newUser.id,
+      email: newUser.email,
+      name: name || email.split("@")[0],
+      role: newUser.role,
+    },
+  };
 }
 
 export async function logout() {

@@ -19,6 +19,7 @@ export default function Layout({
     <CartProvider>
       <div className="flex flex-col min-h-screen bg-accent">
         <Header onCartToggle={setCartOpen} />
+        <AnnouncementBar />
         <main className="flex-1">{children}</main>
         <Footer />
         <CartDrawer isOpen={cartOpen} onClose={() => setCartOpen(false)} />

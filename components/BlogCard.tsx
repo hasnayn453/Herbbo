@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { getImageUrl } from "@/lib/config";
 
 type BlogPost = {
   slug: string;
@@ -19,7 +20,7 @@ export default function BlogCard({ post }: { post: BlogPost }) {
     >
       <div className="h-48 overflow-hidden rounded-t-lg bg-accent">
         <Image
-          src={post.image}
+          src={getImageUrl(post.image)}
           alt={post.title}
           className="w-full h-full object-cover group-hover:scale-103 motion-safe:transition-transform motion-safe:duration-400 motion-safe:ease-out"
           fill
